@@ -23,14 +23,16 @@ Then open http://localhost:8000. Opening `index.html` by double-click does not w
 ## How sound works
 
 - The page must stay open with the sound button on. A closed website cannot play the adhan.
-- A recording the visitor adds comes first, then the files in `audio/`, then YouTube (nasheed and suhoor).
+- A recording the visitor adds comes first, then the muezzin they chose. If YouTube fails, a file from `audio/` plays instead.
+- The live channel stops for the adhan and comes back after it.
 - Visitors' recordings stay in their own browser.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `app.js` | Prayer times, the day's programme, sound, all sections. YouTube video ids are in `Y`. |
+| `app.js` | Prayer times, the day's programme, sound, all sections |
+| `voices.js` | Muezzins, nasheeds, Quran reciters and the live channel. Add or remove one here. |
 | `content.js` | Hadith and duas, cut from the source books |
 | `cities.js`, `data/cities.json` | Featured cities, and 13,426 cities and towns |
 | `data/quran.json` | The Quran (Uthmani script) with an English translation |
@@ -43,6 +45,8 @@ Then open http://localhost:8000. Opening `index.html` by double-click does not w
 - Quran text and translation: [The Noble Quran Encyclopedia](https://quranenc.com) through [quran-json](https://github.com/risan/quran-json), CC BY 4.0, tanween marks converted to standard Unicode
 - Hadith: [hadith-api](https://github.com/fawazahmed0/hadith-api), public domain
 - Cities: [GeoNames](https://www.geonames.org), CC BY 4.0
-- Quran recitation: Mishary Alafasy, streamed from Islamic Network
+- Other recordings in `audio/`: see `audio/CREDITS.txt`. They are not under a free licence.
+- Quran recitation: 17 recitations streamed from [Islamic Network](https://islamic.network)
+- Live TV: the public stream of [Riyad al-Saliheen TV](https://riyadalsalihin.tv/live)
 
 Times can differ from a local mosque by a few minutes. The mosque's timetable comes first.

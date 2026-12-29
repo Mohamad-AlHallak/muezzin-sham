@@ -1,3 +1,11 @@
 adhan-1.mp3, adhan-2.mp3 and adhan-fajr.mp3 are original recordings by Ahmed Khalaf,
 from https://github.com/nandxorandor/Athan (Developer_Athan-1, -2 and -3_Fajr), with the volume levelled.
 Licence: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+
+The clips below were supplied by the owner of this site. They are not under a free licence:
+the rights belong to the performers' estates and the publishers. Sound only, volume levelled.
+umayyad-group.mp3    Umayyad Mosque group adhan, the Damascus league: Tawfiq al-Munajjid, Hamza Shakour,
+                     Suleiman Dawood. Same recording as https://www.youtube.com/watch?v=IJH5fMv9ALA
+munajjid-suhoor.mp3  Adhan by Tawfiq al-Munajjid (excerpt, ends at the second testimony)
+ramadan-tajalla.mp3  "Ramadan tajalla wa-btasam" (excerpt), as sung by Tawfiq al-Munajjid
+ramadan-ahlan.mp3    "Ya farhati bi-liqak / Ramadan ahlan" (excerpt), as sung by Tawfiq al-Munajjid

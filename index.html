@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Prayer times website in Arabic and English with a Damascus look: a live sky over the Umayyad Mosque, a countdown to the next prayer, a moving ticker of duas and hadith, and a mute button. It runs the day by itself: a reminder before each adhan, the adhan at its time, and in Ramadan suhoor, nasheeds, the iftar cannon and a 30-day timetable. Includes the full Quran, sourced hadith, and world city times. Similar to a mosque screen or athan app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -32,12 +32,13 @@
 <g id="i-pin"><path d="M12 21.500s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9.500" r="2.500"/></g>
 <pattern id="p-tile" width="96" height="96" patternUnits="userSpaceOnUse"><g fill="none" stroke="#7fd6d2" stroke-width="1.500" opacity=".2"><path d="M48 14 58 38 82 48 58 58 48 82 38 58 14 48 38 38zM31 31h34v34H31zM0 14V0h14M82 0h14v14M96 82v14H82M14 96H0V82M48 0v14M48 82v14M0 48h14M82 48h14"/><circle cx="48" cy="48" r="8"/></g></pattern>
 <symbol id="lantern" viewBox="0 0 80 190"><path d="M40 0v52" stroke="#e8cf98" stroke-width="2"/><circle cx="40" cy="54" r="5" fill="none" stroke="#d8a945" stroke-width="3"/><path d="M22 78 40 58l18 20z" fill="#b8862f"/><path d="M40 58 58 78H40z" fill="#d8a945"/><rect x="18" y="77" width="44" height="7" rx="2" fill="#8d6320"/><path d="M20 84h40l8 24-10 42H22L12 108z" fill="#c22a4a"/><path d="M40 84h20l8 24-10 42H40z" fill="#e0506d"/><path d="M29 90h22l5 19-7 34H31l-7-34z" fill="#ffe39a"/><path d="M40 98c8 10 8 24 0 24s-8-14 0-24z" fill="#fff8df"/><path d="M12 108h56M29 84l-5 25 7 41M51 84l5 25-7 41" stroke="#8d6320" stroke-width="2.500" fill="none"/><path d="M22 150h36l5 9H17z" fill="#b8862f"/><path d="M34 159h12l-3 13h-6z" fill="#8d6320"/><path d="M40 172v14" stroke="#c22a4a" stroke-width="4"/></symbol>
+<g id="i-link"><path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9"/></g><g id="i-live"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="m8 3 4 4 4-4M10.5 10.5v5l4-2.5z"/></g>
 </defs></svg>
 
 <header>
   <a class="name" href="#top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mosque"/></svg><b data-en="Sham Muezzin">مؤذن الشام</b></a>
   <nav class="scroll" aria-label="الأقسام">
-    <a href="#today" data-en="Today">برنامج اليوم</a><a href="#ramadan" data-en="Ramadan">رمضان</a><a href="#nasheed" data-en="Nasheed">الأناشيد</a><a href="#quran" data-en="Quran">القرآن</a><a href="#hadith" data-en="Hadith">الحديث</a><a href="#dua" data-en="Duas">الأدعية</a><a href="#cities" data-en="Cities">المدن</a><a href="#options" data-en="Options">الخيارات</a>
+    <a href="#today" data-en="Today">برنامج اليوم</a><a href="#adhan" data-en="Muezzins">المؤذنون</a><a href="#ramadan" data-en="Ramadan">رمضان</a><a href="#nasheed" data-en="Nasheed">الأناشيد</a><a href="#live" data-en="Live TV">البث المباشر</a><a href="#quran" data-en="Quran">القرآن</a><a href="#hadith" data-en="Hadith">الحديث</a><a href="#dua" data-en="Duas">الأدعية</a><a href="#cities" data-en="Cities">المدن</a><a href="#options" data-en="Options">الخيارات</a>
   </nav>
   <button id="lang" lang="en">English</button>
   <button id="sound" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg><span></span></button>
@@ -93,6 +94,13 @@
   <ol id="prog"></ol>
 </section>
 
+<section id="adhan" class="band tint">
+  <div class="head"><h2 data-en="Choose your muezzin">اختر المؤذن</h2><p data-en="Press a name to hear it, then choose it for your prayers. YouTube recordings may show an advert first, so the ones that ship with the site are the most punctual: the Damascus league and Ahmed Khalaf.">اضغط الاسم لتسمعه، ثم اختره لصلواتك. قد يسبق مقاطع يوتيوب إعلان، فالأدق في الوقت هو المحفوظ في الموقع: رابطة دمشق وأحمد خلف.</p></div>
+  <div id="voicenow"></div><button id="daily" aria-pressed="false"></button>
+  <div id="voices" class="recs"></div>
+  <h3 data-en="For Fajr, with “prayer is better than sleep”">لأذان الفجر، وفيه «الصلاة خير من النوم»</h3><div id="voicesF" class="recs"></div>
+</section>
+
 <section id="ramadan" class="band tile"><svg class="bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#p-tile)"/></svg>
   <div class="ram"><div><h2 id="ramhead"></h2><p id="ramnum"></p><p id="ramsub"></p></div><blockquote id="ramayah" class="q"></blockquote></div>
   <div id="ramicons"></div>
@@ -102,15 +110,21 @@
 
 <section id="nasheed" class="band">
   <div class="head"><h2 data-en="The sounds of Damascus">أصوات دمشق في رمضان</h2><p id="nashnote"></p></div>
+  <div id="lib" class="recs"></div>
+  <h3 data-en="Add your own recording">أضف تسجيلك الخاص</h3><p class="fine own" data-en="It takes priority at its time and stays on this device only.">له الأولوية في وقته، ويبقى على هذا الجهاز وحده.</p>
   <div id="slots"></div><p id="recmsg" role="status"></p>
-  <h3 data-en="Listen to the originals">استمع إلى التسجيلات الأصلية</h3><div id="lib"></div>
+</section>
+
+<section id="live" class="band tint">
+  <div class="tv"><div><h2 data-en="Riyad al-Saliheen TV, live">قناة رياض الصالحين، بث مباشر</h2><p data-en="The broadcast stops for the adhan and comes back after it.">يتوقف البث عند الأذان ثم يعود بعده.</p>
+  <button id="livebtn" class="main"></button><p id="livemsg" role="status"></p><div id="livelinks"></div></div><div id="livebox"></div></div>
 </section>
 
 <section id="quran" class="band turq">
   <div class="head"><h2 data-en="The Noble Quran">القرآن الكريم</h2><p id="qnote"></p></div>
   <div class="reader"><div class="side"><label for="qfind" data-en="Search a surah or words">ابحث عن سورة أو كلمة</label><input id="qfind" type="search" autocomplete="off"><div id="qlist"></div></div>
   <article id="page"><div class="bar"><button id="qprev" data-en="Previous">السابقة</button><h3 id="qname"></h3><button id="qnext" data-en="Next">التالية</button></div><div id="qtext"></div>
-  <div class="bar foot"><button id="qtr" aria-pressed="false" data-en="English meaning">المعنى بالإنجليزية</button><button id="qminus" aria-label="تصغير الخط">أ−</button><button id="qplus" aria-label="تكبير الخط">أ+</button><a id="qhear" target="_blank" rel="noopener" data-en="Hear it recited">استمع للتلاوة</a><audio id="qaudio" controls preload="none" hidden></audio></div></article></div>
+  <div class="bar foot"><button id="qtr" aria-pressed="false" data-en="English meaning">المعنى بالإنجليزية</button><button id="qminus" aria-label="تصغير الخط">أ−</button><button id="qplus" aria-label="تكبير الخط">أ+</button><a id="qhear" target="_blank" rel="noopener" data-en="Hear it recited">استمع للتلاوة</a><select id="qwho" hidden></select><audio id="qaudio" controls preload="none" hidden></audio><span id="qverse" role="status"></span></div></article></div>
 </section>
 
 <section id="hadith" class="band">
@@ -131,12 +145,13 @@
 </main>
 <footer><div class="ablaq" aria-hidden="true"></div><div id="foot"></div></footer>
 
-<aside id="air" role="status" hidden><div class="yt"></div><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mosque"/></svg><div class="txt"><b></b><p class="q"></p><small></small></div><div class="btns"><button id="airsound"></button><button id="airstop" data-en="Stop">إيقاف</button></div></aside>
+<aside id="air" role="status" hidden><div class="yt"></div><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mosque"/></svg><div class="txt"><b></b><p class="q"></p><small></small><span class="nowp"></span></div><div class="btns"><button id="airsound"></button><button id="airstop" data-en="Stop">إيقاف</button></div></aside>
 <dialog id="pick"><div class="bar"><h3 data-en="Choose a city">اختر المدينة</h3><button id="pickx" data-en="Close">إغلاق</button></div><label for="find" data-en="City name in Arabic or English">اسم المدينة بالعربية أو الإنجليزية</label><input id="find" type="search" autocomplete="off"><div id="found"></div></dialog>
 
 <script src="lib/adhan.umd.min.js"></script>
-<script src="cities.js"></script>
-<script src="content.js"></script>
-<script src="app.js"></script>
+<script src="cities.js?v=2"></script>
+<script src="content.js?v=2"></script>
+<script src="voices.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
