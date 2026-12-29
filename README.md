@@ -37,7 +37,7 @@ The site installs from the browser (**ثبّته كتطبيق**) with its own ic
 
 | | Android 8 or newer | iPhone, iOS 15 or newer |
 | --- | --- | --- |
-| Locked phone | Plays the full recording | Alert with the first 29 seconds (Apple's limit). Tapping it plays the rest |
+| Locked phone | Plays the full recording | Alert with the first 29 seconds (Apple's limit). Tapping it plays the whole recording |
 | Never opened again | Rings for 400 days | Rings for about 8 days, longer when iOS refreshes it |
 | Build | `android/build.sh out.apk`, then sign | Open `ios/Muezzin.xcodeproj` in Xcode |
 
