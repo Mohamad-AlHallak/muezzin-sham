@@ -1,0 +1,15 @@
+name: Phone apps
+on:
+  push:
+    branches: [apps]
+permissions:
+  contents: read
+jobs:
+  probe-android:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools; java -version 2>&1 | head -1; gradle --version | grep Gradle; ls -l /dev/kvm || true
+  probe-ios:
+    runs-on: macos-latest
+    steps:
+      - run: xcodebuild -version; xcrun simctl list devices available | grep -i iphone | head; which xcodegen || echo no xcodegen
