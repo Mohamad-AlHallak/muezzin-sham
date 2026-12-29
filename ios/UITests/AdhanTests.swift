@@ -18,7 +18,7 @@ final class AdhanTests: XCTestCase {
         allow.tap()
         sleep(3)
         shot("2-home")
-        XCTAssertTrue(app.webViews.buttons["الصوت شغّال"].firstMatch.exists, "sound is on")
+        XCTAssertTrue(app.switches["الصوت شغّال"].firstMatch.exists, "sound is on") // iPhone calls an on/off button a switch
         XCUIDevice.shared.press(.home)
         let alert = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "حان الآن")).firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 140), "adhan alert")
@@ -40,10 +40,10 @@ final class AdhanTests: XCTestCase {
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), page = URL(string: "http://localhost:8791/")!
         XCUIDevice.shared.system.open(page)
         XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 20))
-        let off = safari.webViews.buttons["الصوت مكتوم"].firstMatch, on = safari.webViews.buttons["الصوت شغّال"].firstMatch, ask = safari.webViews.buttons["اضغط لتشغيل الصوت"].firstMatch
+        let off = safari.switches["الصوت مكتوم"].firstMatch, on = safari.switches["الصوت شغّال"].firstMatch, ask = safari.switches["اضغط لتشغيل الصوت"].firstMatch, sky = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
         XCTAssertTrue(off.waitForExistence(timeout: 40), "page opened")
         shot("5-safari")
-        safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap() // closes Safari's own tips bubble
+        sky.tap() // closes Safari's own tips bubble
         sleep(2)
         off.tap()
         XCTAssertTrue(on.waitForExistence(timeout: 8), "one tap turns the sound on")
@@ -52,8 +52,7 @@ final class AdhanTests: XCTestCase {
         sleep(6)
         shot("7-safari-again")
         if ask.exists {
-            let count = safari.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "بعد")).firstMatch
-            count.tap()
+            sky.tap()
             XCTAssertTrue(on.waitForExistence(timeout: 8), "touching the page starts the sound")
         }
         XCTAssertTrue(on.exists)

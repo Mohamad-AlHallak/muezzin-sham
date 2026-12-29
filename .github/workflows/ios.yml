@@ -33,7 +33,7 @@ jobs:
           xcodebuild -version | head -1; xcrun simctl list devices | grep -B0 $D; xcrun simctl boot $D; xcrun simctl bootstatus $D > /dev/null
           node ../ios/serve.mjs .. 8791 > /dev/null 2>&1 &
           set +e; xcodebuild test -project Muezzin.xcodeproj -scheme Muezzin -destination "id=$D" -derivedDataPath build/dt -resultBundlePath build/r.xcresult -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 360 > test.log 2>&1 &
-          P=$!; (sleep 900; kill -INT $P) & wait $P; R=$?; grep -E 'error:|Test Case|\*\* TEST|t = .*(Tap|Wait|Find|Open|Press|Launch|Checking)' test.log | tail -90
+          P=$!; (sleep 900; kill -INT $P) & wait $P; R=$?; grep -E 'error:|Test Case' test.log; grep -E '\*\* TEST|t = .*(Tap|Wait|Find|Open|Press|Launch|Checking)' test.log | tail -90
           xcrun simctl spawn $D log show --last 15m --style compact --predicate 'subsystem == "muezzin"' | tail -60
           xcrun xcresulttool export attachments --path build/r.xcresult --output-path shots; ls shots; exit $R
       - if: always()
