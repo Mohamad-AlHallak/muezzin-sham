@@ -29,7 +29,10 @@ final class AdhanTests: XCTestCase {
         XCTAssertTrue(playing.waitForExistence(timeout: 15), "adhan playing in the app")
         sleep(5)
         shot("4-playing")
-        XCTAssertTrue(playing.exists, "still playing")
+        let stop = app.webViews.buttons["إيقاف"].firstMatch
+        XCTAssertTrue(stop.exists, "stop button")
+        stop.tap()
+        XCTAssertTrue(playing.waitForNonExistence(timeout: 8), "stop button stops it")
     }
 
     /// The website itself in Safari on the iPhone, from a copy served by the Mac.
@@ -40,6 +43,8 @@ final class AdhanTests: XCTestCase {
         let off = safari.webViews.buttons["الصوت مكتوم"].firstMatch, on = safari.webViews.buttons["الصوت شغّال"].firstMatch, ask = safari.webViews.buttons["اضغط لتشغيل الصوت"].firstMatch
         XCTAssertTrue(off.waitForExistence(timeout: 40), "page opened")
         shot("5-safari")
+        safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)).tap() // closes Safari's own tips bubble
+        sleep(2)
         off.tap()
         XCTAssertTrue(on.waitForExistence(timeout: 8), "one tap turns the sound on")
         shot("6-safari-sound")
