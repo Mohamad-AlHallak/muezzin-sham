@@ -1,13 +1,13 @@
-name: Phone apps
+name: Android app
 on:
   push:
     branches: [main, apps]
-    paths-ignore: ['README.md', 'yt.html', 'sw.js']
+    paths: ['android/**', 'phone/**', 'icons/**', 'index.html', '*.css', 'app.js', 'voices.js', 'content.js', 'cities.js', 'lib/**', 'data/**', 'audio/**', 'fonts/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: apps-${{ github.ref }}
+  group: android.yml-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   android:
@@ -21,6 +21,7 @@ jobs:
   android-test:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env: {ANDROID_AVD_HOME: /home/runner/avd}
     strategy:
       fail-fast: false
       matrix: {api: [36, 29]}
@@ -33,7 +34,7 @@ jobs:
           $(ls -d $ANDROID_HOME/build-tools/36.* | tail -1)/apksigner sign --ks /tmp/t.jks --ks-pass pass:testing --out /tmp/test.apk android/out/test-unsigned.apk
       - name: Start a virtual phone
         run: |
-          sudo chmod 666 /dev/kvm
+          sudo chmod 666 /dev/kvm; mkdir -p $ANDROID_AVD_HOME
           T=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | $T/sdkmanager --install "$I" emulator platform-tools > /dev/null
           echo no | $T/avdmanager create avd -n p -k "$I" -d pixel_6 --force
@@ -44,27 +45,19 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "android-screens-${{ matrix.api }}", path: out, retention-days: 7}
-  ios:
-    runs-on: macos-latest
-    timeout-minutes: 30
+  # a private draft release holds the results, so they can be fetched, checked and signed
+  collect:
+    if: always()
+    needs: [android, android-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
     steps:
-      - uses: actions/checkout@v4
-      - name: Build for real iPhones, unsigned
-        working-directory: ios
-        run: |
-          xcodebuild -project Muezzin.xcodeproj -scheme Muezzin -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build -quiet
-          mkdir -p out/Payload; cp -R build/dd/Build/Products/Release-iphoneos/Muezzin.app out/Payload/; (cd out && zip -qr Muezzin-unsigned.ipa Payload && rm -r Payload); ls -l out
-          for f in Muezzin/Sounds/*.caf; do afinfo "$f" | grep -E 'estimated duration|Data format' | tr '\n' ' '; basename "$f"; done
-      - uses: actions/upload-artifact@v4
-        with: {name: iphone, path: ios/out, retention-days: 30}
-      - name: Test on a virtual iPhone
-        working-directory: ios
-        run: |
-          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) for x in d[k] if x['name']=='iPhone 17'][-1])")
-          xcrun simctl boot $D; xcrun simctl bootstatus $D > /dev/null
-          set +e; timeout 1100 xcodebuild test -project Muezzin.xcodeproj -scheme Muezzin -destination "id=$D" -derivedDataPath build/dt -resultBundlePath build/r.xcresult -parallel-testing-enabled NO -quiet; R=$?
-          xcrun simctl spawn $D log show --last 15m --style compact --predicate 'subsystem == "muezzin"' | tail -20
-          xcrun xcresulttool export attachments --path build/r.xcresult --output-path shots; ls shots; exit $R
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: iphone-screens, path: ios/shots, retention-days: 7}
+      - uses: actions/download-artifact@v4
+        with: {path: all}
+      - run: |
+          cd all; mkdir ../up; cp android/*.apk ../up/ || true
+          for d in *screens*; do (cd "$d" && zip -qr "../../up/$d.zip" .); done
+          gh release delete build-android --yes --cleanup-tag 2>/dev/null || true
+          gh release create build-android --draft --title "Android app, automatic build ${GITHUB_SHA::7}" --notes "Unsigned, not for installing." ../up/*
