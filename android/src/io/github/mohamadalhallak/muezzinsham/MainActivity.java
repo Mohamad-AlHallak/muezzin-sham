@@ -49,17 +49,28 @@ public class MainActivity extends Activity {
         root.setOnApplyWindowInsetsListener((v, in) -> {
             if (Build.VERSION.SDK_INT >= 30) { android.graphics.Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); if (full == null) v.setPadding(s.left, s.top, s.right, s.bottom); else v.setPadding(0, 0, 0, 0); return WindowInsets.CONSUMED; }
             v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom()); return in.consumeSystemWindowInsets(); });
+        if (old()) { updateNotice(); return; }
         if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this); web.setBackgroundColor(0xFF0C1F57); root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false);
         web.addJavascriptInterface(new Bridge(), "MuezzinNative"); web.setWebViewClient(new Pages()); web.setWebChromeClient(new Chrome());
         web.loadUrl(HOME);
     }
+    /* The page needs a browser engine from 2021 or later. Phones update theirs from the Play Store, separately from Android. */
+    private static String engine() { android.content.pm.PackageInfo i = WebView.getCurrentWebViewPackage(); return i == null ? "com.google.android.webview" : i.packageName; }
+    private static boolean old() { try { return Integer.parseInt(WebView.getCurrentWebViewPackage().versionName.split("\\.")[0]) < 92; } catch (RuntimeException e) { return false; } }
+    private void updateNotice() {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this); box.setOrientation(android.widget.LinearLayout.VERTICAL); box.setGravity(android.view.Gravity.CENTER); int m = (int) (28 * getResources().getDisplayMetrics().density); box.setPadding(m, m, m, m);
+        android.widget.TextView t = new android.widget.TextView(this); t.setTextColor(Color.WHITE); t.setTextSize(20); t.setGravity(android.view.Gravity.CENTER); t.setLineSpacing(0, 1.3f); t.setText(R.string.old_engine); box.addView(t);
+        android.widget.Button b = new android.widget.Button(this); b.setText(R.string.update); b.setTextSize(18); b.setOnClickListener(v -> { for (String u : new String[]{"market://details?id=", "https://play.google.com/store/apps/details?id="}) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u + engine()))); return; } catch (RuntimeException ignored) {} });
+        android.widget.LinearLayout.LayoutParams l = new android.widget.LinearLayout.LayoutParams(-2, -2); l.topMargin = m; box.addView(b, l); root.addView(box, new FrameLayout.LayoutParams(-1, -1));
+    }
+    @Override protected void onRestart() { super.onRestart(); if (web == null && !old()) recreate(); }
     @Override protected void onStart() { super.onStart(); visible = true; page("muezzinPhone.last()"); report(); }
     @Override protected void onStop() { visible = false; super.onStop(); }
     @Override protected void onDestroy() {
         if (now == this) { now = null; ready = false; if (AdhanService.on == 0) stopService(new Intent(this, AdhanService.class)); }
-        root.removeView(web); web.destroy(); super.onDestroy();
+        if (web != null) { root.removeView(web); web.destroy(); } super.onDestroy();
     }
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { super.onRequestPermissionsResult(code, p, r); report(); }
     @Override protected void onActivityResult(int code, int res, Intent d) { if (code == 7 && picking != null) { picking.onReceiveValue(many(res, d)); picking = null; } else super.onActivityResult(code, res, d); }

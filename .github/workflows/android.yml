@@ -24,7 +24,7 @@ jobs:
     env: {ANDROID_AVD_HOME: /home/runner/avd}
     strategy:
       fail-fast: false
-      matrix: {api: [36, 29]}
+      matrix: {api: [36, 33, 29]}
     steps:
       - uses: actions/checkout@v4
       - name: Build a test copy
@@ -39,7 +39,7 @@ jobs:
           yes | $T/sdkmanager --install "$I" emulator platform-tools > /dev/null
           echo no | $T/avdmanager create avd -n p -k "$I" -d pixel_6 --force
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-          nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -no-metrics > /tmp/emu.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -no-metrics > /tmp/emu.log 2>&1 &
           timeout 240 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/emu.log; exit 1; }
       - run: sleep 15; timeout 1080 node android/test/run.mjs /tmp/test.apk out
       - if: always()

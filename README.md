@@ -31,6 +31,18 @@ Then open http://localhost:8000. Opening `index.html` by double-click does not w
 
 The site installs from the browser (**ثبّته كتطبيق**) with its own icon and works offline. `sw.js` saves the files. When you change the page files, raise `V` in `sw.js` and the `?v=` numbers in `index.html` together. Give a changed recording a new file name.
 
+## Phone apps
+
+`android/` and `ios/` are small apps that carry a copy of this site and work offline. The page works out the programme for the next 400 days (`buildPlan` in `app.js`) and gives it to the phone, which rings at each time while locked.
+
+| | Android 8 or newer | iPhone, iOS 15 or newer |
+| --- | --- | --- |
+| Locked phone | Plays the full recording | Alert with the first 29 seconds (Apple's limit). Tapping it plays the rest |
+| Never opened again | Rings for 400 days | Rings for about 8 days, longer when iOS refreshes it |
+| Build | `android/build.sh out.apk`, then sign | Open `ios/Muezzin.xcodeproj` in Xcode |
+
+GitHub builds both on every change and tests them on virtual phones (`.github/workflows/`). Sign every Android version with the same key, or phones will refuse the update. For a new version, raise both numbers in `android/version.txt`, or the two version settings in Xcode. YouTube recordings play only while the app is open.
+
 ## Files
 
 | File | What it holds |
@@ -41,6 +53,9 @@ The site installs from the browser (**ثبّته كتطبيق**) with its own ic
 | `cities.js`, `data/cities.json` | Featured cities, and 13,426 cities and towns |
 | `data/quran.json` | The Quran (Uthmani script) with an English translation |
 | `manifest.webmanifest`, `sw.js`, `icons/` | App name and icon, offline support |
+| `phone/` | Horn, chime and cannon as files, for the Android app |
+| `fonts.css`, `fonts/` | Fonts, SIL Open Font License |
+| `yt.html` | Lets the iPhone app show YouTube recordings |
 | `audio/` | Adhan recordings |
 
 ## Credits

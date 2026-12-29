@@ -10,20 +10,31 @@ const heard = s => until(() => log().includes(s) && log(), s === 'finished' ? 13
 let ws, n = 0; const wait = new Map();
 async function link() { try { ws?.close(); } catch {} const pid = await until(() => sh(`pidof ${PKG}`).trim(), 20); adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
   const t = await until(async () => { try { return (await (await fetch('http://localhost:9333/json')).json()).find(x => x.url.includes('muezzin-sham') && x.type === 'page'); } catch {} }, 30); ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, no) => { ws.onopen = r; ws.onerror = no; }); ws.onmessage = m => { const d = JSON.parse(m.data); wait.get(d.id)?.(d); }; }
-const js = e => new Promise(r => { const id = ++n, t = setTimeout(() => r('timeout'), 15000); wait.set(id, d => { clearTimeout(t); r(d.result?.result?.value ?? JSON.stringify(d.result?.exceptionDetails?.exception?.description || null)); }); ws.send(JSON.stringify({id, method: 'Runtime.evaluate', params: {expression: e, awaitPromise: true, returnByValue: true}})); });
+const js = e => new Promise(r => { const id = ++n, t = setTimeout(() => { console.log('     no answer from the page: ' + e.slice(0, 70)); r(null); }, 20000); wait.set(id, d => { clearTimeout(t); r(d.result?.result?.value ?? JSON.stringify(d.result?.exceptionDetails?.exception?.description || null)); }); ws.send(JSON.stringify({id, method: 'Runtime.evaluate', params: {expression: e, awaitPromise: true, returnByValue: true}})); });
 const start = () => sh(`am start -W -n ${PKG}/.MainActivity`), home = () => sh('input keyevent 3'), dark = () => sh('input keyevent 223'), light = () => { sh('input keyevent 224'); sh('wm dismiss-keyguard'); };
 const clock = ms => sh(`date @${Math.floor(ms / 1000)}`), audio = () => sh('dumpsys audio').split('\n').filter(l => /state:started/.test(l) && l.includes('MediaPlayer') | l.includes('USAGE_ALARM')).join(' ');
 const service = () => /isForeground=true/.test(sh(`dumpsys activity services ${PKG}`)), awake = () => /mWakefulness=Awake/.test(sh('dumpsys power'));
 const notes = () => sh('dumpsys notification --noredact').split('\n').filter(l => /android.title=/.test(l)).join(' ');
 
+async function finish() { const crash = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); ok('no crashes', !crash.includes(PKG), crash.slice(0, 1500)); const bad = res.filter(r => !r[1]).length; console.log(`${res.length - bad} of ${res.length} passed`); process.exit(bad ? 1 : 0); }
+/* an old phone whose browser engine was never updated: the notice shows, and the alarm part is tried with a small programme of its own */
+async function oldPhone() {
+  await sleep(3000); sh('uiautomator dump /sdcard/u.xml'); ok('asks for an update instead of a broken page', sh('cat /sdcard/u.xml').includes('Android System WebView')); shot('1-update-notice'); home();
+  const T = Date.now() + 3600e3, b = Math.ceil(T / 6e4) * 6e4, w = [{q: 'نص', s: 'مصدر'}], plan = {v: 1, sound: true, vol: .8, loud: false, words: w, kinds: [{t: 'reminder', f: ['phone/horn.mp3'], call: false}, {t: 'adhan', f: ['phone/cannon.mp3', 'audio/adhan-fajr.mp3'], call: true}], ev: [[b, 0, 0], [b + 6e5, 1, 0], [b + 2 * DAY, 1, 0], [b + 3 * DAY, 1, 0]], after: {t: 'dua after', q: 'نص', s: ''}, stop: 'Stop'};
+  writeFileSync('/tmp/plan.json', JSON.stringify(plan)); const F = `/data/data/${PKG}/files`; sh(`mkdir -p ${F}`); adb('push', '/tmp/plan.json', `${F}/plan.json`); sh(`chmod -R 777 ${F}; restorecon -R ${F}`); clear(); sh(`am broadcast -a android.intent.action.TIME_SET -n ${PKG}/.Alarm`); ok('alarm set', await until(() => log().includes('next '), 10), log());
+  dark(); clear(); clock(b - 15000); let l = await heard('finished'); ok('reminder on a locked phone', l && l.includes('horn.mp3')); clear(); sh('dumpsys deviceidle force-idle'); clock(b + 6e5 - 15000); l = await heard('playing '); ok('adhan on a locked, sleeping phone', l, l && l.match(/playing .*/)?.[0]); await sleep(7000); ok('phone is really playing sound', /started/.test(audio()), audio()); ok('plays as a service', service()); l = await heard('finished'); ok('plays to its end', l); await sleep(1000); ok('dua after the adhan', notes().includes('dua after'), notes());
+  adb('reboot'); await sleep(8000); adb('wait-for-device'); await until(() => sh('getprop sys.boot_completed').trim() === '1', 120); adb('root'); await sleep(2000); adb('wait-for-device'); ok('alarm set again after a restart', await until(() => log().includes('next '), 60)); clear(); dark(); clock(b + 2 * DAY - 15000); ok('adhan after a restart', await heard('playing ')); await finish();
+}
+const DAY = 864e5;
 adb('root'); await sleep(2000); adb('wait-for-device'); sh('settings put global auto_time 0'); sh('settings put global auto_time_zone 0'); sh('cmd alarm set-timezone Europe/London; service call alarm 3 s16 Europe/London'); sh('svc power stayon false'); sh('settings put system screen_off_timeout 600000');
 console.log('Android', sh('getprop ro.build.version.release').trim(), adb('install', '-r', process.argv[2]).trim().split('\n').pop()); clear();
-start(); await link(); await sleep(3500);
+const engine = sh('dumpsys webviewupdate').match(/Current WebView package.*?, (\d+)/)?.[1]; console.log('INFO browser engine', engine);
+start(); if (+engine < 92) await oldPhone(); await link(); await sleep(3500);
 ok('first open shows the city list', await js(`document.querySelector('#pick').open`)); shot('1-first-open');
 ok('page runs from inside the app', await js(`location.href+' '+MZ.os+' '+!!muezzinPhone`), await js('location.href'));
 await js(`document.querySelector('#pickx').click()`); await sleep(2500); const sdk = +sh('getprop ro.build.version.sdk'); const asks = sh('dumpsys activity activities').includes('GrantPermissionsActivity');
-ok('asks to send alerts', sdk < 33 || asks); shot('2-permission'); if (sdk >= 33) { sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); sh('input keyevent 4'); } await sleep(1500);
-start(); await sleep(1500); shot('3-home'); ok('sound on without a tap', (await js(`document.querySelector('#sound').innerText`)).includes('شغّال'), await js(`document.querySelector('#sound').innerText`));
+ok('asks to send alerts', sdk < 33 || asks); shot('2-permission'); if (sdk >= 33) { const at = await until(() => { sh('uiautomator dump /sdcard/u.xml'); return sh('cat /sdcard/u.xml').match(/permission_allow_button"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]/); }, 20); if (at) sh(`input tap ${(+at[1] + +at[3]) / 2} ${(+at[2] + +at[4]) / 2}`); await sleep(1500); ok('alerts allowed by tapping Allow', /POST_NOTIFICATIONS: granted=true/.test(sh(`dumpsys package ${PKG}`))); }
+await sleep(1000); shot('3-home'); ok('no warning about alerts', await js(`document.querySelector('#allow').hidden`)); const snd = await js(`document.querySelector('#sound').innerText+' '+muezzin.unlocked`); ok('sound on without a tap', snd?.includes('شغّال') && snd.includes('true'), snd);
 ok('text and fonts', await js(`document.fonts.ready.then(()=>document.fonts.check('16px "Aref Ruqaa"')&&document.fonts.check('16px "IBM Plex Sans Arabic"'))`));
 ok('quran loads', (await js(`fetch('data/quran.json').then(r=>r.json()).then(q=>q.length)`)) === 114);
 ok('phone alarm set', /muezzinsham/.test(sh('dumpsys alarm')) && log().includes('next '), log().match(/next .*/)?.[0]);
@@ -48,5 +59,4 @@ at = when('أذان الفجر حسب', at); home(); await sleep(500); dark(); c
 // 6 after a restart, without opening the app; first iftar of Ramadan
 at = when('أذان المغرب حسب', Date.UTC(2027, 1, 12)); adb('reboot'); await sleep(8000); adb('wait-for-device'); await until(() => sh('getprop sys.boot_completed').trim() === '1', 120); adb('root'); await sleep(2000); adb('wait-for-device'); const armed = await until(() => log().includes('next '), 60); ok('alarm set again after a restart', armed, armed && log().match(/next .*/)?.[0]);
 clear(); dark(); clock(at - 15000); l = await heard('playing '); ok('Ramadan iftar: cannon, then the adhan', l && /cannon.mp3.*umayyad-group.mp3/.test(l), l && l.match(/playing .*/)?.[0]); await sleep(7000); ok('sound is on', /started/.test(audio())); light(); await sleep(1000); start(); await link(); await sleep(4000); shot('8-ramadan'); await js(`document.querySelector('#airstop').click()`);
-const crash = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); ok('no crashes', !crash.includes(PKG), crash.slice(0, 1500));
-const bad = res.filter(r => !r[1]).length; console.log(`${res.length - bad} of ${res.length} passed`); process.exit(bad ? 1 : 0);
+await finish();
