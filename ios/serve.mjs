@@ -1,0 +1,6 @@
+// Serves the site for the Safari test: node serve.mjs <folder> <port>. Answers in pieces, which iPhone requires for sound.
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const [root, port] = [path.resolve(process.argv[2]), +process.argv[3]], T = {html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json', mp3: 'audio/mpeg', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2', webmanifest: 'application/manifest+json'};
+http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/\/$/, '/index.html')); let b; try { if (!f.startsWith(root + path.sep)) throw 0; b = fs.readFileSync(f); } catch { r.writeHead(404); return r.end(); }
+  const h = {'Content-Type': T[path.extname(f).slice(1)] || 'application/octet-stream', 'Accept-Ranges': 'bytes'}, m = /bytes=(\d*)-(\d*)/.exec(q.headers.range || ''); if (!m) { r.writeHead(200, {...h, 'Content-Length': b.length}); return r.end(b); }
+  const from = m[1] ? +m[1] : b.length - m[2], to = m[1] && m[2] ? Math.min(+m[2], b.length - 1) : b.length - 1; r.writeHead(206, {...h, 'Content-Range': `bytes ${from}-${to}/${b.length}`, 'Content-Length': to - from + 1}); r.end(b.subarray(from, to + 1)); }).listen(port);

@@ -75,13 +75,14 @@ function programme(d, ram = isRam(d) || preview) {
 
 /* ---------- sound ---------- */
 const player = new Audio(); player.preload = 'auto'; player.playsInline = true;
-const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+/* a fifth of a second of silence. It must hold real samples: iPhone rejects an empty sound file */
+const SILENT = (() => { const n = 1600, u = s => [...s].map(c => c.charCodeAt(0)), w = (v, l) => Array.from({length: l}, (_, i) => v >> 8 * i & 255); return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...u('RIFF'), ...w(36 + n, 4), ...u('WAVEfmt '), ...w(16, 4), ...w(1, 2), ...w(1, 2), ...w(8000, 4), ...w(8000, 4), ...w(1, 2), ...w(8, 2), ...u('data'), ...w(n, 4), ...Array(n).fill(128))); })();
 let ac, master, unlocked = false, unlocking = null, nodes = [], lock = null;
 /* browsers block sound until the first tap; an installed app is often allowed from the start */
 const unlock = () => unlocking ||= (async () => {
   if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) { ac = new C(); master = ac.createGain(); master.connect(ac.destination); level(); } }
   const woke = Promise.race([ac?.resume(), wait(400)]).catch(() => {}); let ok = true;
-  if (!unlocked && player.paused && APP !== 'android') { player.ontimeupdate = player.onended = player.onerror = null; player.src = SILENT; try { await player.play(); } catch { ok = false; } } // must start inside the tap itself
+  if (!unlocked && player.paused && APP !== 'android') { player.ontimeupdate = player.onended = player.onerror = null; player.src = SILENT; try { await player.play(); player.pause(); } catch (e) { ok = e.name !== 'NotAllowedError'; } } // must start inside the tap itself
   await woke; unlocked = ok && (!!APP || !ac || ac.state === 'running'); // the apps are allowed to play from the start loadYT(); awake();
 })().finally(() => { unlocking = null; soundUI(); });
 const awake = async () => { if (APP) return; try { if (S.sound && document.visibilityState === 'visible' && (!lock || lock.released)) lock = await navigator.wakeLock?.request('screen'); } catch {} };
@@ -210,7 +211,8 @@ async function setSound(on) { if (!on && phoneOn) { phoneOn = 0; phone('stop'); 
 $('#sound').onclick = $('#airsound').onclick = () => { if (Date.now() - firstTap > 900) setSound(!S.sound); }; // the tap that starts the sound must not also mute it
 function soundUI() { const b = $('#sound'), ask1 = waiting() && !unlocking; b.setAttribute('aria-pressed', S.sound && !ask1); b.querySelector('use').setAttribute('href', S.sound ? '#i-sound' : '#i-mute'); b.querySelector('span').textContent = ask1 ? TAP() : S.sound ? T('الصوت شغّال', 'Sound on') : T('الصوت مكتوم', 'Sound off'); airBtn(); }
 let firstTap = 0;
-for (const t of ['touchend', 'click', 'keydown']) addEventListener(t, async e => { if (!waiting()) return; const was = nowOn; firstTap = Date.now(); await unlock();
+for (const t of ['touchend', 'click', 'keydown']) addEventListener(t, async e => { if (!waiting() || e.type === 'touchend' && e.target.closest?.('a, button, input, select, label')) return; // on a button the click does it: work during the touch makes iPhone drop the click
+  const was = nowOn; firstTap = Date.now(); await unlock();
   if (unlocked && was && nowOn === was && Date.now() - begun < 180000 && player.paused && !yt && !e.target.closest?.('#airstop, [data-try], [data-play]')) broadcast(nowOn, nowOn.type === 'song'); }, true);
 
 /* ---------- live screen ---------- */

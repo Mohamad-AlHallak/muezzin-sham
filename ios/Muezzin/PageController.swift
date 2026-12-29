@@ -19,6 +19,12 @@ final class PageController: UIViewController, WKScriptMessageHandler, WKNavigati
         c.setURLSchemeHandler(SiteFiles(), forURLScheme: SiteFiles.scheme)
         c.userContentController.addUserScript(WKUserScript(source: "window.MZ={os:'ios'}", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         c.userContentController.add(self, name: "muezzin")
+        #if DEBUG
+        c.userContentController.addUserScript(WKUserScript(source: """
+        (()=>{const log=t=>webkit.messageHandlers.muezzin.postMessage({cmd:'log',arg:String(t)});for(const n of ['touchend','click'])addEventListener(n,e=>log(n+' '+e.target.tagName+'#'+e.target.id),true);addEventListener('error',e=>log('error '+e.message));addEventListener('unhandledrejection',e=>log('rejected '+e.reason));
+        const p=HTMLMediaElement.prototype,play=p.play;p.play=function(){const r=play.call(this),s=(this.src||'').slice(-28);r.then(()=>log('play ok '+s),e=>log('play '+e.name+' '+s));return r}})()
+        """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        #endif
         web = WKWebView(frame: .zero, configuration: c)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -56,6 +62,9 @@ final class PageController: UIViewController, WKScriptMessageHandler, WKNavigati
             if let at = tapped { tapped = nil; open(at) }
         case "plan": Plan.save(b["arg"] ?? "")
         case "ask": ask()
+        #if DEBUG
+        case "log": Plan.log.notice("page \(b["arg"] ?? "", privacy: .public)")
+        #endif
         default: break
         }
     }
