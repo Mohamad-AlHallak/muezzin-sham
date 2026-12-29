@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">مؤذن الشام</string>
-    <string name="old_engine">يحتاج «مؤذن الشام» إلى نسخة أحدث من «Android System WebView» على هذا الهاتف. حدّثه من متجر Play ثم افتح التطبيق من جديد.\n\nThis app needs a newer Android System WebView. Update it from the Play Store, then open the app again.</string>
+    <string name="old_engine">يحتاج «مؤذن الشام» إلى نسخة أحدث من Android System WebView على هذا الهاتف. حدّثه من متجر Play ثم افتح التطبيق من جديد.\n\nThis app needs a newer Android System WebView. Update it from the Play Store, then open the app again.</string>
     <string name="update">تحديث · Update</string>
     <color name="navy">#0C1F57</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">

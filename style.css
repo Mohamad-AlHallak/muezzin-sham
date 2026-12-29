@@ -102,3 +102,4 @@ dialog{width:min(620px,calc(100vw - 24px));max-height:86vh;border:0;border-radiu
 th,td{padding:9px 8px}#board{font-size:15px}#board td:first-child{white-space:normal;min-width:104px}}
 @media(max-width:520px){#prog li{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}#prog li>.i{display:none}#prog time{font-size:18px}#lang{padding-inline:10px}header{gap:8px}.name b{font-size:21px}[dir=ltr] .name b{font-size:17px}.name .i{display:none}#sound{padding-inline:11px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.run{animation:none}.track{overflow-x:auto}.boom .flash,.boom #smoke circle{animation:none}}
+#air small{display:block}

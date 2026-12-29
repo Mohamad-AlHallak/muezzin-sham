@@ -401,7 +401,9 @@ function buildPlan() {
   try { for (let i = -1; i < 400; i++) { const d = addDays(d0, i);
     for (const e of programme(d, isRam(d))) { if (e.at <= now) continue; atDay = Math.floor(e.at / DAY); const f = phoneFiles(e), t = headline(e), w = wordsOf(e), call = e.type === 'adhan' || e.type === 'iftar';
       ev.push([e.at, put(kinds, ki, e.type + t + f, () => ({t, f, call, i: e.type === 'iftar' ? 'iftar-' + base(f[1]) : base(f[1] || f[0])})), put(words, wi, w.ra, () => W(w))]); } } } finally { atDay = null; }
-  return {v: 1, sound: S.sound, vol: S.vol, loud: S.loud, kinds, words, ev, after: {t: T('دعاء بعد الأذان', 'Dua after the adhan'), ...W(dua('adhan'))}, stop: T('إيقاف', 'Stop'), name: T('مؤذن الشام', 'Muezzin of Damascus'), playing: T('يعمل الآن', 'Playing now'), channel: T('الأذان والتذكير', 'Adhan and reminders'), renew: {t: T('افتح «مؤذن الشام» لتستمر المواقيت', 'Open the app to keep the adhan going'), q: ''}};
+  const more = T('افتح «مؤذن الشام» لتستمر المواقيت', 'Open the app to keep the adhan going'); // the last item of all
+  ev.push([(ev.at(-1)?.[0] || now) + MIN, kinds.push({t: more, f: [], call: false, i: ''}) - 1, words.push({q: '', s: ''}) - 1]);
+  return {v: 1, sound: S.sound, vol: S.vol, loud: S.loud, kinds, words, ev, after: {t: T('دعاء بعد الأذان', 'Dua after the adhan'), ...W(dua('adhan'))}, stop: T('إيقاف', 'Stop'), name: T('مؤذن الشام', 'Muezzin of Damascus'), playing: T('يعمل الآن', 'Playing now'), channel: T('الأذان والتذكير', 'Adhan and reminders'), renew: {t: more}};
 }
 function sendPlan() { clearTimeout(sending); sending = setTimeout(() => { const k = JSON.stringify([S.lang, S.city, S.method, S.asr, S.lead, S.tone, S.hij, S.vol, S.sound, S.loud, S.voice, S.voiceF, S.noon, S.adj, dayKey]); if (k === sent) return; sent = k; phone('plan', JSON.stringify(buildPlan())); }, 500); }
 /* what the page itself plays goes on with the screen off, so the phone must know about it */
