@@ -5,8 +5,10 @@
 <title>مؤذن الشام</title>
 <meta name="claude:search" content="Prayer times website in Arabic and English with a Damascus look: a live sky over the Umayyad Mosque, a countdown to the next prayer, a moving ticker of duas and hadith, and a mute button. It runs the day by itself: a reminder before each adhan, the adhan at its time, and in Ramadan suhoor, nasheeds, the iftar cannon and a 30-day timetable. Includes the full Quran, sourced hadith, and world city times. Similar to a mosque screen or athan app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0c1f57"><meta name="apple-mobile-web-app-title" content="مؤذن الشام">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -83,7 +85,7 @@
     <button id="city"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span></span><small data-en="Change city">غيّر المدينة</small></button>
     <h1 id="next"></h1><div id="count" dir="ltr">--:--:--</div>
     <p id="dates"></p>
-    <p class="acts"><button id="preview" aria-pressed="false"></button></p>
+    <p class="acts"><button id="preview" aria-pressed="false"></button><button id="install" hidden></button></p>
   </div>
 </section>
 <div class="ablaq" aria-hidden="true"></div>
@@ -146,12 +148,13 @@
 <footer><div class="ablaq" aria-hidden="true"></div><div id="foot"></div></footer>
 
 <aside id="air" role="status" hidden><div class="yt"></div><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mosque"/></svg><div class="txt"><b></b><p class="q"></p><small></small><span class="nowp"></span></div><div class="btns"><button id="airsound"></button><button id="airstop" data-en="Stop">إيقاف</button></div></aside>
+<dialog id="how"><div class="bar"><h3 data-en="Install as an app">ثبّته كتطبيق</h3><button id="howx" data-en="Close">إغلاق</button></div><p data-en="It gets its own icon, opens full screen and works without internet. For the adhan to play, leave the app open.">تصبح له أيقونة خاصة، ويفتح بملء الشاشة، ويعمل من دون إنترنت. وليعمل الأذان اترك التطبيق مفتوحًا.</p><div id="howto"></div></dialog>
 <dialog id="pick"><div class="bar"><h3 data-en="Choose a city">اختر المدينة</h3><button id="pickx" data-en="Close">إغلاق</button></div><label for="find" data-en="City name in Arabic or English">اسم المدينة بالعربية أو الإنجليزية</label><input id="find" type="search" autocomplete="off"><div id="found"></div></dialog>
 
 <script src="lib/adhan.umd.min.js"></script>
-<script src="cities.js?v=2"></script>
-<script src="content.js?v=2"></script>
-<script src="voices.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="cities.js?v=3"></script>
+<script src="content.js?v=3"></script>
+<script src="voices.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

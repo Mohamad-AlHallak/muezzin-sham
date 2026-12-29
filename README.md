@@ -27,6 +27,10 @@ Then open http://localhost:8000. Opening `index.html` by double-click does not w
 - The live channel stops for the adhan and comes back after it.
 - Visitors' recordings stay in their own browser.
 
+## As an app
+
+The site installs from the browser (**ثبّته كتطبيق**) with its own icon and works offline. `sw.js` saves the files. When you change the page files, raise `V` in `sw.js` and the `?v=` numbers in `index.html` together. Give a changed recording a new file name.
+
 ## Files
 
 | File | What it holds |
@@ -36,6 +40,7 @@ Then open http://localhost:8000. Opening `index.html` by double-click does not w
 | `content.js` | Hadith and duas, cut from the source books |
 | `cities.js`, `data/cities.json` | Featured cities, and 13,426 cities and towns |
 | `data/quran.json` | The Quran (Uthmani script) with an English translation |
+| `manifest.webmanifest`, `sw.js`, `icons/` | App name and icon, offline support |
 | `audio/` | Adhan recordings |
 
 ## Credits

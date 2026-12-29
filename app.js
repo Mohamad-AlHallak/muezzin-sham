@@ -72,13 +72,16 @@ function programme(d, ram = isRam(d) || preview) {
 /* ---------- sound ---------- */
 const player = new Audio(); player.preload = 'auto'; player.playsInline = true;
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-let ac, master, unlocked = false, nodes = [];
-async function unlock() {
-  if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); master = ac.createGain(); master.connect(ac.destination); level(); }
-  try { await ac.resume(); } catch {}
-  if (!unlocked) { unlocked = true; if (player.paused && !player.src) { player.src = SILENT; try { await player.play(); } catch { unlocked = false; } } }
-  loadYT(); try { await navigator.wakeLock?.request('screen'); } catch {}
-}
+let ac, master, unlocked = false, unlocking = null, nodes = [], lock = null;
+/* browsers block sound until the first tap; an installed app is often allowed from the start */
+const unlock = () => unlocking ||= (async () => {
+  if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) { ac = new C(); master = ac.createGain(); master.connect(ac.destination); level(); } }
+  const woke = Promise.race([ac?.resume(), wait(400)]).catch(() => {}); let ok = true;
+  if (!unlocked && player.paused) { player.ontimeupdate = player.onended = player.onerror = null; player.src = SILENT; try { await player.play(); } catch { ok = false; } } // must start inside the tap itself
+  await woke; unlocked = ok && (!ac || ac.state === 'running'); loadYT(); awake();
+})().finally(() => { unlocking = null; soundUI(); });
+const awake = async () => { try { if (S.sound && document.visibilityState === 'visible' && (!lock || lock.released)) lock = await navigator.wakeLock?.request('screen'); } catch {} };
+document.addEventListener('visibilitychange', awake);
 function level() { const v = S.sound ? S.vol : 0; if (master) master.gain.value = v; player.volume = $('#qaudio').volume = S.vol; player.muted = $('#qaudio').muted = !S.sound; try { yt?.[S.sound ? 'unMute' : 'mute'](); yt?.setVolume(S.vol * 100); } catch {} if (live?.tagName === 'VIDEO') { live.muted = !S.sound; live.volume = S.vol; } else if (live && !S.sound) liveOff(); }
 const keep = n => (nodes.push(n), n);
 function cannon() { // blast, low boom, then the echo off Mount Qasioun
@@ -114,7 +117,7 @@ function playYT(id) { return new Promise(done => { const box = $('#air .yt'); bo
   const guard = setTimeout(() => end(false), 15000);
   yt = new YT.Player(box.firstChild, {videoId: id, host: 'https://www.youtube-nocookie.com', playerVars: {autoplay: 1, playsinline: 1, rel: 0}, events: {onReady: e => { level(); e.target.playVideo(); }, onError: () => end(false), onStateChange: e => { if (e.data === 1) clearTimeout(guard); if (e.data === 0) end(true); }}}); }); }
 
-let run = 0, endNow = null, url = null, nowOn = null, hideAt = 0;
+let run = 0, endNow = null, url = null, nowOn = null, begun = 0, hideAt = 0;
 function hush(keepQuran) { run++; if (!keepQuran) $('#qaudio').pause(); endNow?.(false); endNow = null; player.pause(); player.ontimeupdate = null; for (const n of nodes) { try { n.stop(); } catch {} } nodes = []; try { yt?.destroy(); } catch {} yt = null; $('#air .yt').innerHTML = ''; $('#air .nowp').textContent = ''; liveOff(); }
 function playFile(src, end, cue) { return new Promise(done => { endNow = done; player.src = src; player.onended = () => done(true); player.onerror = () => done(false); player.ontimeupdate = end && cue ? () => { if (player.currentTime >= end) { player.ontimeupdate = null; cue(); } } : null; player.play().catch(() => done(false)); }); }
 const slotOf = e => ['nasheed', 'suhoor', 'day', 'song'].includes(e.type) ? e.type : e.p === 'fajr' ? 'adhanFajr' : 'adhan';
@@ -151,15 +154,15 @@ const WORDS = {fajr: ['725', '656', '574'], dhuhr: ['527', '528', '645'], asr: [
 const wordFor = p => { const n = pick(WORDS[p]); return HADITH.find(h => h.ra.endsWith(' ' + n)); };
 async function broadcast(e, test) {
   if (live && !test) liveHold = true; if (test) liveHold = false;
-  hush(); const me = run, alive = () => me === run; nowOn = e; hideAt = Date.now() + (S.lead + 2) * MIN;
-  if (e.type === 'song') { showAir(e, e.title, null); if (!S.sound) return; await unlock(); if (!alive()) return; const ok = await playSlot('song', e, me, false); if (alive()) { if (ok) { $('#air').hidden = true; nowOn = null; } else $('#air small').textContent = T('تعذّر التشغيل هنا. جرّب تسجيلًا آخر أو افتحه في يوتيوب.', 'It would not play here. Try another, or open it on YouTube.'); } return; }
+  hush(); const me = run, alive = () => me === run; nowOn = e; begun = Date.now(); hideAt = begun + (S.lead + 2) * MIN;
+  if (e.type === 'song') { showAir(e, e.title, null); if (!S.sound) return; await unlock(); if (!alive() || !unlocked) return; const ok = await playSlot('song', e, me, false); if (alive()) { if (ok) { $('#air').hidden = true; nowOn = null; } else $('#air small').textContent = T('تعذّر التشغيل هنا. جرّب تسجيلًا آخر أو افتحه في يوتيوب.', 'It would not play here. Try another, or open it on YouTube.'); } return; }
   const w = e.type === 'day' ? pick(HADITH.filter(h => h.t === 'fast')) : e.type === 'adhan' || e.type === 'iftar' ? HADITH.find(h => h.ra === 'صحيح البخاري 611') : e.type === 'nasheed' ? dua('iftar') : e.type === 'suhoor' || e.type === 'imsak' ? HADITH.find(h => h.ra === 'صحيح البخاري 1923') : wordFor(e.p);
   const big = {adhan: T(`حان الآن موعد أذان ${PR[e.p][0]} حسب توقيت ${cname(S.city)}`, `It is time for ${PR[e.p][1]} in ${cname(S.city)}`), remind: T(`بقي ${S.lead} دقائق على أذان ${PR[e.p][0]}`, `${S.lead} minutes until ${PR[e.p][1]}`),
     nasheed: T(`بقي ${S.lead} دقائق على الإفطار، مع توفيق المنجد`, `${S.lead} minutes until iftar, with Tawfiq al-Munajjid`), suhoor: T('وقت السحور، والفجر بعد ساعة', 'Time for suhoor. Fajr is in one hour'), day: T('رمضان كريم، مع توفيق المنجد', 'Ramadan kareem, with Tawfiq al-Munajjid'), imsak: T(`الإمساك: بقي ${S.lead} دقائق على الفجر`, `Imsak: ${S.lead} minutes until Fajr`)};
   big.iftar = big.adhan; showAir(e, (test ? T('تجربة: ', 'Test: ') : '') + big[e.type], w);
   if (e.type === 'iftar' || e.type === 'imsak') cannonShow();
   if (liveHold && ['remind', 'imsak', 'day'].includes(e.type)) hideAt = Date.now() + 45000; // the live channel comes back soon after
-  if (!S.sound) return; await unlock(); if (!alive()) return;
+  if (!S.sound) return; await unlock(); if (!alive() || !unlocked) return; // the first tap starts it, see below
   let played = true, told = false;
   const after = async () => { if (told || !alive()) return; told = true; showAir(e, T('دعاء بعد الأذان', 'Dua after the adhan'), dua('adhan')); if (e.type === 'iftar') { await wait(45000); if (alive()) showAir(e, T('دعاء الإفطار', 'Dua when breaking the fast'), dua('iftar')); } };
   if (e.type === 'remind') { tone(); return; }
@@ -178,7 +181,8 @@ function showAir(e, title, w) {
   $('#air').hidden = false; $('#air .big use').setAttribute('href', '#i-' + (ICON[e.type] || 'mosque')); $('#air b').textContent = title;
   $('#air .q').hidden = !w; $('#air small').textContent = ''; if (w) $('#air .q').textContent = T(w.ar, w.en); $('#air .q').style.font = S.lang === 'en' ? '17px/1.6 "IBM Plex Sans Arabic",sans-serif' : ''; if (w) $('#air small').textContent = T(w.ra, w.re); airBtn();
 }
-function airBtn() { $('#airsound').textContent = S.sound ? T('اكتم الصوت', 'Mute') : T('الصوت مكتوم، شغّله', 'Muted, turn on'); }
+const waiting = () => S.sound && !unlocked, TAP = () => T('اضغط لتشغيل الصوت', 'Tap to start sound');
+function airBtn() { $('#airsound').textContent = waiting() && !unlocking ? TAP() : S.sound ? T('اكتم الصوت', 'Mute') : T('الصوت مكتوم، شغّله', 'Muted, turn on'); }
 $('#airstop').onclick = () => { hush(); $('#air').hidden = true; nowOn = null; };
 /* live channel: gives way to the adhan, then comes back */
 function liveOff() { if (!live) return; live.onerror = live.onplaying = null; if (live.pause) { live.pause(); live.removeAttribute('src'); live.load(); } live.remove(); live = null; paintLive(); }
@@ -191,10 +195,12 @@ function livePage() { liveOff(); const f = live = document.createElement('iframe
 function paintLive() { const on = !!live; $('#livebtn').hidden = $('#livebox').hidden = $('#live .tv p').hidden = !WEB; $('#livebtn').textContent = on ? T('أوقف البث', 'Stop the broadcast') : T('شغّل البث المباشر', 'Watch live'); if (!on) { $('#livebox').innerHTML = icon('live', 'i'); $('#livemsg').textContent = ''; }
   $('#livelinks').innerHTML = [[LIVE.page, 'موقع القناة', 'Channel website'], [LIVE.yt, 'برامجها على يوتيوب', 'Programmes on YouTube'], [LIVE.fb, 'صفحتها على فيسبوك', 'On Facebook']].map(([u, a, e]) => `<a href="${u}" target="_blank" rel="noopener">${T(a, e)}</a>`).join(''); }
 $('#livebtn').onclick = () => { liveHold = false; if (live) { liveOff(); } else liveOn(); };
-async function setSound(on) { S.sound = on; save(); level(); soundUI(); if (on) await unlock(); level(); if (on && nowOn && player.paused && !yt) broadcast(nowOn, nowOn.type === 'song'); }
-$('#sound').onclick = () => setSound(!S.sound); $('#airsound').onclick = () => setSound(!S.sound);
-function soundUI() { const b = $('#sound'); b.setAttribute('aria-pressed', S.sound); b.querySelector('use').setAttribute('href', S.sound ? '#i-sound' : '#i-mute'); b.querySelector('span').textContent = S.sound ? T('الصوت شغّال', 'Sound on') : T('الصوت مكتوم', 'Sound off'); airBtn(); }
-addEventListener('pointerdown', () => { if (S.sound && !unlocked) unlock(); });
+async function setSound(on) { S.sound = on; save(); level(); soundUI(); if (on) { await unlock(); keepOffline().catch(() => {}); } else { try { lock?.release(); } catch {} } level(); if (on && nowOn && player.paused && !yt) broadcast(nowOn, nowOn.type === 'song'); }
+$('#sound').onclick = $('#airsound').onclick = () => { if (Date.now() - firstTap > 900) setSound(!S.sound); }; // the tap that starts the sound must not also mute it
+function soundUI() { const b = $('#sound'), ask1 = waiting() && !unlocking; b.setAttribute('aria-pressed', S.sound && !ask1); b.querySelector('use').setAttribute('href', S.sound ? '#i-sound' : '#i-mute'); b.querySelector('span').textContent = ask1 ? TAP() : S.sound ? T('الصوت شغّال', 'Sound on') : T('الصوت مكتوم', 'Sound off'); airBtn(); }
+let firstTap = 0;
+for (const t of ['touchend', 'click', 'keydown']) addEventListener(t, async e => { if (!waiting()) return; const was = nowOn; firstTap = Date.now(); await unlock();
+  if (unlocked && was && nowOn === was && Date.now() - begun < 180000 && player.paused && !yt && !e.target.closest?.('#airstop, [data-try], [data-play]')) broadcast(nowOn, nowOn.type === 'song'); }, true);
 
 /* ---------- live screen ---------- */
 let day, T0, T1, prog, dayKey = '', last = Date.now(), nextUp;
@@ -227,7 +233,7 @@ let listed = [];
 function paintProg() { const n = Date.now(), tom = prog.every(e => e.at < n); listed = tom ? programme(addDays(day, 1)) : prog; const up = listed.find(e => e.at > n);
   $('#today h2').textContent = tom ? T('برنامج الغد يعمل وحده', 'Tomorrow, on its own') : T('برنامج اليوم يعمل وحده', 'Today, on its own');
   $('#prog').innerHTML = listed.map((e, i) => `<li class="${e === up ? 'up' : e.at < n ? 'past' : ''}"><time>${clock(e.at, undefined, false)}</time>${icon(ICON[e.type] || e.p)}<div><h3>${TITLES[e.type](e)}</h3><p>${esc(what(e))}</p></div><button data-try="${i}">${T('جرّب', 'Try')}</button></li>`).join(''); }
-$('#prog').onclick = e => { const b = e.target.closest('[data-try]'); if (b) { if (S.sound) unlock(); broadcast(listed[b.dataset.try], true); } };
+$('#prog').onclick = e => { const b = e.target.closest('[data-try]'); if (b) { broadcast(listed[b.dataset.try], true); } };
 
 /* ---------- Ramadan ---------- */
 function ramadan() { const t = partsIn(Date.now(), S.city.tz); let days = [];
@@ -275,7 +281,7 @@ function paintVoices() { ITEMS = []; const col = f => { const cur = f ? S.voiceF
   const d = $('#daily'), on = S.voice === 'daily'; d.setAttribute('aria-pressed', on); d.textContent = on ? T('مؤذن مختلف كل يوم: شغّال', 'A different muezzin each day: on') : T('مؤذن مختلف كل يوم', 'A different muezzin each day'); d.hidden = !WEB; }
 $('#daily').onclick = () => { const on = S.voice !== 'daily'; S.voice = on ? 'daily' : 'dam'; S.voiceF = on ? 'daily' : 'khalaf-f'; save(); paintVoices(); paintLib(); paintProg(); };
 document.addEventListener('click', e => { const p = e.target.closest('[data-play]'), v = e.target.closest('[data-v][data-f]'); if (p) playItem(ITEMS[p.dataset.play]);
-  if (v) { S[v.dataset.f === '1' ? 'voiceF' : 'voice'] = v.dataset.v; save(); paintVoices(); paintLib(); paintProg(); $(`[data-v="${v.dataset.v}"][data-f="${v.dataset.f}"]`).focus({preventScroll: true}); } });
+  if (v) { S[v.dataset.f === '1' ? 'voiceF' : 'voice'] = v.dataset.v; save(); paintVoices(); paintLib(); paintProg(); keepOffline().catch(() => {}); $(`[data-v="${v.dataset.v}"][data-f="${v.dataset.f}"]`).focus({preventScroll: true}); } });
 
 /* ---------- Quran ---------- */
 let Q = null, loading = null; const NUM = n => String(n).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
@@ -370,7 +376,7 @@ function paint() {
   $('#citynote').textContent = T('مواقيت اليوم بتوقيت كل مدينة، والصلاة القادمة ملوّنة. اضغط اسم المدينة لتصبح مدينتك.', 'Today’s times on each city’s own clock, with the next prayer marked. Press a city to make it yours.');
   paintTimes(); paintProg(); paintRam(); paintSlots(); paintVoices(); paintLib(); paintLive(); paintQari(); paintWords(); paintBoard(); paintOpts(); ticker(); sky(); soundUI();
 }
-$('#lang').onclick = () => { S.lang = T('en', 'ar'); save(); statics(); paint(); openSurah(S.surah); };
+$('#lang').onclick = () => { S.lang = T('en', 'ar'); save(); statics(); paint(); paintApp(); openSurah(S.surah); };
 
 const rnd = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(42);
 $('#stars').innerHTML = Array.from({length: 70}, () => `<i style="left:${(rnd() * 100).toFixed(1)}%;top:${(rnd() * 100).toFixed(1)}%;opacity:${(.25 + rnd() * .7).toFixed(2)};scale:${(.4 + rnd() * .7).toFixed(2)}"></i>`).join('');
@@ -378,6 +384,22 @@ $('#lights').innerHTML = Array.from({length: 150}, () => { const x = rnd() * 144
 statics(); loadDay(); paint(); tick(); setInterval(tick, 1000); setInterval(() => { sky(); paintBoard(); paintProg(); paintTimes(); }, MIN);
 loadRecs().then(() => { paintRecs(); paintVoices(); paintLib(); paintProg(); });
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); openSurah(S.surah); } }, {rootMargin: '900px'}).observe($('#quran'));
-if (S.sound) loadYT();
-window.muezzin = {player, sources, get live() { return live; }, broadcast, programme, times, S, get queue() { return queue; }}; // for testing from the console
+if (S.sound) unlock(); // succeeds where the browser already trusts the site
+
+/* ---------- as an app: icon on the home screen, works offline ---------- */
+const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; let ask = null;
+function paintApp() { $('#install').hidden = !WEB || inApp(); $('#install').textContent = T('ثبّته كتطبيق', 'Install as an app');
+  const ua = navigator.userAgent, me = /iPhone|iPad|iPod/.test(ua) || /Mac/.test(ua) && navigator.maxTouchPoints > 1 ? 0 : /Android/.test(ua) ? 1 : 2;
+  const how = [[T('آيفون وآيباد', 'iPhone and iPad'), T('افتح الموقع في Safari.|اضغط زر المشاركة (مربع وسهم إلى الأعلى). قد تجده داخل زر النقاط الثلاث.|اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».', 'Open the site in Safari.|Press Share (a square with an arrow). It may be inside the three-dots button.|Choose “Add to Home Screen”, then “Add”.')],
+    [T('أندرويد', 'Android'), T('افتح الموقع في Chrome.|اضغط قائمة النقاط الثلاث.|اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'Open the site in Chrome.|Open the three-dots menu.|Choose “Install app” or “Add to Home screen”.')],
+    [T('الكمبيوتر', 'Computer'), T('افتح الموقع في Chrome أو Edge.|اضغط رمز التثبيت في طرف شريط العنوان.', 'Open the site in Chrome or Edge.|Press the install icon at the end of the address bar.')]];
+  $('#howto').innerHTML = [how[me], ...how.filter((_, i) => i !== me)].map(([t, l]) => `<h4>${t}</h4><ol>${l.split('|').map(x => `<li>${x}</li>`).join('')}</ol>`).join(''); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; }); addEventListener('appinstalled', () => { ask = null; $('#install').hidden = true; });
+$('#install').onclick = async () => { if (ask) { const a = ask; ask = null; a.prompt(); return; } $('#how').showModal(); }; $('#howx').onclick = () => $('#how').close();
+paintApp();
+/* save what the day needs, so the adhan plays without internet; the Quran too once installed */
+async function keepOffline() { if (!WEB || !(S.sound || inApp())) return; const w = (await navigator.serviceWorker.ready).active; const a = [...voices('adhan', 'dhuhr'), ...voices('adhanFajr', 'fajr'), ...Object.values(CLIPS)].map(x => x.src).filter(Boolean);
+  w?.postMessage({keep: [...new Set(a), ...(inApp() ? ['data/quran.json', 'data/cities.json'] : [])]}); }
+if (WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(keepOffline, () => {});
+window.muezzin = {player, get unlocked() { return unlocked; }, sources, get live() { return live; }, broadcast, programme, times, S, get queue() { return queue; }}; // for testing from the console
 }
