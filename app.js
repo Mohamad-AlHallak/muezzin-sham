@@ -81,8 +81,8 @@ let ac, master, unlocked = false, unlocking = null, nodes = [], lock = null;
 const unlock = () => unlocking ||= (async () => {
   if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) { ac = new C(); master = ac.createGain(); master.connect(ac.destination); level(); } }
   const woke = Promise.race([ac?.resume(), wait(400)]).catch(() => {}); let ok = true;
-  if (!unlocked && player.paused) { player.ontimeupdate = player.onended = player.onerror = null; player.src = SILENT; try { await player.play(); } catch { ok = false; } } // must start inside the tap itself
-  await woke; unlocked = ok && (!ac || ac.state === 'running'); loadYT(); awake();
+  if (!unlocked && player.paused && APP !== 'android') { player.ontimeupdate = player.onended = player.onerror = null; player.src = SILENT; try { await player.play(); } catch { ok = false; } } // must start inside the tap itself
+  await woke; unlocked = ok && (!!APP || !ac || ac.state === 'running'); // the apps are allowed to play from the start loadYT(); awake();
 })().finally(() => { unlocking = null; soundUI(); });
 const awake = async () => { if (APP) return; try { if (S.sound && document.visibilityState === 'visible' && (!lock || lock.released)) lock = await navigator.wakeLock?.request('screen'); } catch {} };
 document.addEventListener('visibilitychange', awake);
