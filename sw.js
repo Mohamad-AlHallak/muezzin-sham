@@ -1,7 +1,7 @@
 /* Keeps the app working without internet. Change V whenever the page files change.
    Files in audio/ and data/ stay cached, so give a changed recording a new name. */
-const V = 'sham-3', KEEP = 'sham-media';
-const SHELL = ['./', 'style.css?v=3', 'cities.js?v=3', 'content.js?v=3', 'voices.js?v=3', 'app.js?v=3', 'lib/adhan.umd.min.js', 'manifest.webmanifest', 'icons/icon-192.png'];
+const V = 'sham-4', KEEP = 'sham-media';
+const SHELL = ['./', 'fonts.css', 'style.css?v=4', 'cities.js?v=4', 'content.js?v=4', 'voices.js?v=4', 'app.js?v=4', 'lib/adhan.umd.min.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== V && k !== KEEP) await caches.delete(k); await self.clients.claim(); })()));
 
@@ -10,8 +10,8 @@ self.addEventListener('message', e => { if (!Array.isArray(e.data?.keep)) return
   for (const u of e.data.keep) { const url = new URL(u, self.registration.scope); if (url.origin !== location.origin || await c.match(url.href)) continue; try { await c.add(url.href); } catch {} } })()); });
 
 self.addEventListener('fetch', e => { const r = e.request, u = new URL(r.url); if (r.method !== 'GET') return;
-  if (u.origin === location.origin) e.respondWith(u.pathname.includes('/audio/') ? sound(r, u) : u.pathname.includes('/data/') ? stored(r) : fresh(r));
-  else if (u.host === 'fonts.googleapis.com' || u.host === 'fonts.gstatic.com') e.respondWith(stored(r)); });
+  if (u.origin === location.origin) e.respondWith(u.pathname.includes('/audio/') ? sound(r, u) : /\/(data|fonts)\//.test(u.pathname) ? stored(r) : fresh(r));
+});
 
 /* newest version when online, saved copy when offline or slow */
 async function fresh(r) { const c = await caches.open(V), key = r.mode === 'navigate' ? './' : r;

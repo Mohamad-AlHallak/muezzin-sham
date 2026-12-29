@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0c1f57"><meta name="apple-mobile-web-app-title" content="مؤذن الشام">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -85,7 +85,7 @@
     <button id="city"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span></span><small data-en="Change city">غيّر المدينة</small></button>
     <h1 id="next"></h1><div id="count" dir="ltr">--:--:--</div>
     <p id="dates"></p>
-    <p class="acts"><button id="preview" aria-pressed="false"></button><button id="install" hidden></button></p>
+    <p class="acts"><button id="preview" aria-pressed="false"></button><button id="allow" hidden></button><button id="install" hidden></button></p>
   </div>
 </section>
 <div class="ablaq" aria-hidden="true"></div>
@@ -98,7 +98,7 @@
 
 <section id="adhan" class="band tint">
   <div class="head"><h2 data-en="Choose your muezzin">اختر المؤذن</h2><p data-en="Press a name to hear it, then choose it for your prayers. YouTube recordings may show an advert first, so the ones that ship with the site are the most punctual: the Damascus league and Ahmed Khalaf.">اضغط الاسم لتسمعه، ثم اختره لصلواتك. قد يسبق مقاطع يوتيوب إعلان، فالأدق في الوقت هو المحفوظ في الموقع: رابطة دمشق وأحمد خلف.</p></div>
-  <div id="voicenow"></div><button id="daily" aria-pressed="false"></button>
+  <div id="voicenow"></div><p id="phonebox" hidden></p><button id="daily" aria-pressed="false"></button>
   <div id="voices" class="recs"></div>
   <h3 data-en="For Fajr, with “prayer is better than sleep”">لأذان الفجر، وفيه «الصلاة خير من النوم»</h3><div id="voicesF" class="recs"></div>
 </section>
@@ -152,9 +152,9 @@
 <dialog id="pick"><div class="bar"><h3 data-en="Choose a city">اختر المدينة</h3><button id="pickx" data-en="Close">إغلاق</button></div><label for="find" data-en="City name in Arabic or English">اسم المدينة بالعربية أو الإنجليزية</label><input id="find" type="search" autocomplete="off"><div id="found"></div></dialog>
 
 <script src="lib/adhan.umd.min.js"></script>
-<script src="cities.js?v=3"></script>
-<script src="content.js?v=3"></script>
-<script src="voices.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="cities.js?v=4"></script>
+<script src="content.js?v=4"></script>
+<script src="voices.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

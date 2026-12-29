@@ -1,15 +1,70 @@
 name: Phone apps
 on:
   push:
-    branches: [apps]
+    branches: [main, apps]
+    paths-ignore: ['README.md', 'yt.html', 'sw.js']
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  probe-android:
+  android:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - run: ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools; java -version 2>&1 | head -1; gradle --version | grep Gradle; ls -l /dev/kvm || true
-  probe-ios:
+      - uses: actions/checkout@v4
+      - run: android/build.sh out/muezzin-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: android, path: android/out, retention-days: 30}
+  android-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: {api: [36, 29]}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build a test copy
+        run: |
+          DEBUG=1 android/build.sh out/test-unsigned.apk
+          keytool -genkeypair -keystore /tmp/t.jks -storepass testing -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
+          $(ls -d $ANDROID_HOME/build-tools/36.* | tail -1)/apksigner sign --ks /tmp/t.jks --ks-pass pass:testing --out /tmp/test.apk android/out/test-unsigned.apk
+      - name: Start a virtual phone
+        run: |
+          sudo chmod 666 /dev/kvm
+          T=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes | $T/sdkmanager --install "$I" emulator platform-tools > /dev/null
+          echo no | $T/avdmanager create avd -n p -k "$I" -d pixel_6 --force
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -no-metrics > /tmp/emu.log 2>&1 &
+          timeout 240 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/emu.log; exit 1; }
+      - run: sleep 15; timeout 1080 node android/test/run.mjs /tmp/test.apk out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "android-screens-${{ matrix.api }}", path: out, retention-days: 7}
+  ios:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
-      - run: xcodebuild -version; xcrun simctl list devices available | grep -i iphone | head; which xcodegen || echo no xcodegen
+      - uses: actions/checkout@v4
+      - name: Build for real iPhones, unsigned
+        working-directory: ios
+        run: |
+          xcodebuild -project Muezzin.xcodeproj -scheme Muezzin -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build -quiet
+          mkdir -p out/Payload; cp -R build/dd/Build/Products/Release-iphoneos/Muezzin.app out/Payload/; (cd out && zip -qr Muezzin-unsigned.ipa Payload && rm -r Payload); ls -l out
+          for f in Muezzin/Sounds/*.caf; do afinfo "$f" | grep -E 'estimated duration|Data format' | tr '\n' ' '; basename "$f"; done
+      - uses: actions/upload-artifact@v4
+        with: {name: iphone, path: ios/out, retention-days: 30}
+      - name: Test on a virtual iPhone
+        working-directory: ios
+        run: |
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) for x in d[k] if x['name']=='iPhone 17'][-1])")
+          xcrun simctl boot $D; xcrun simctl bootstatus $D > /dev/null
+          set +e; timeout 1100 xcodebuild test -project Muezzin.xcodeproj -scheme Muezzin -destination "id=$D" -derivedDataPath build/dt -resultBundlePath build/r.xcresult -parallel-testing-enabled NO -quiet; R=$?
+          xcrun simctl spawn $D log show --last 15m --style compact --predicate 'subsystem == "muezzin"' | tail -20
+          xcrun xcresulttool export attachments --path build/r.xcresult --output-path shots; ls shots; exit $R
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: iphone-screens, path: ios/shots, retention-days: 7}
