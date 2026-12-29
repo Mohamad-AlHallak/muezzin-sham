@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مؤذن الشام</title>
+<meta name="claude:search" content="Prayer times website in Arabic and English with a Damascus look: a live sky over the Umayyad Mosque, a countdown to the next prayer, a moving ticker of duas and hadith, and a mute button. It runs the day by itself: a reminder before each adhan, the adhan at its time, and in Ramadan suhoor, nasheeds, the iftar cannon and a 30-day timetable. Includes the full Quran, sourced hadith, and world city times. Similar to a mosque screen or athan app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-fajr"><path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 4v2M4.5 8 6 9.2M19.5 8 18 9.2"/></g>
+<g id="i-sunrise"><path d="M3 19h18M6 15a6 6 0 0 1 12 0M12 9V3M9.5 5.5 12 3l2.5 2.5"/></g>
+<g id="i-dhuhr"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M5.6 18.4l1.7-1.7M16.7 7.3l1.7-1.7"/></g>
+<g id="i-asr"><circle cx="8.5" cy="8.5" r="3.6"/><path d="M8.5 2.6v1M2.6 8.5h1M4.3 4.3l.7.7M12.8 12.8 20 20M15 20h5v-5"/></g>
+<g id="i-maghrib"><path d="M3 19h18M6 15a6 6 0 0 1 12 0M12 3v6M9.5 6.5 12 9l2.5-2.5"/></g>
+<g id="i-isha"><path d="M19 14.5A8 8 0 1 1 9.5 5a6.4 6.4 0 0 0 9.5 9.5z"/><path d="m17 4 .7 1.6 1.7.2-1.3 1.1.4 1.7-1.5-.9-1.5.9.4-1.7-1.3-1.1 1.7-.2z"/></g>
+<g id="i-horn"><path d="M4 10v4h3l9 4.5v-13L7 10zM19 9.2a4 4 0 0 1 0 5.6M7 14l1.4 5h2.4l-1-4"/></g>
+<g id="i-cannon"><path d="M8.6 13.4 18.8 6l2.6 3.6-9.6 7M6.2 11.4l2.4 2"/><circle cx="8.5" cy="16.5" r="4"/><circle cx="8.5" cy="16.5" r=".9"/><path d="M12 19.5h7M20 3.2l.6-1.4M22 5l1.4-.4"/></g>
+<g id="i-lantern"><path d="M12 1.5v2M9 6.5 12 3.5l3 3zM8 6.5h8l1.5 3.5-1.5 8H8l-1.5-8zM6.5 10h11M9 18l-1 3.5h8L15 18M12 12.2c1.4 1.5 1.4 3.4 0 3.4s-1.4-1.900 0-3.400z"/></g>
+<g id="i-drum"><ellipse cx="11" cy="9" rx="7.500" ry="3"/><path d="M3.500 9v7c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V9M3.500 9 7 18.400l4-6.400 4 6.400L18.500 9M14 7l7-5"/></g>
+<g id="i-dates"><path d="M12 2c0 4-1 6-4 8M12 2c0 4 1 6 4 8M12 2v8"/><ellipse cx="7" cy="13.500" rx="2.600" ry="4" transform="rotate(20 7 13.500)"/><ellipse cx="12" cy="15.500" rx="2.600" ry="4.500"/><ellipse cx="17" cy="13.500" rx="2.600" ry="4" transform="rotate(-20 17 13.500)"/></g>
+<g id="i-quran"><path d="M12 7C10 5 7 4.500 3.500 4.500v10C7 14.500 10 15 12 17c2-2 5-2.500 8.500-2.500v-10C17 4.500 14 5 12 7zM12 7v10M6 21l6-4 6 4"/></g>
+<g id="i-beads"><circle cx="12" cy="3.600" r="1.400"/><circle cx="16.600" cy="5.200" r="1.400"/><circle cx="19" cy="9.200" r="1.400"/><circle cx="17.800" cy="13.600" r="1.400"/><circle cx="7.400" cy="5.200" r="1.400"/><circle cx="5" cy="9.200" r="1.400"/><circle cx="6.200" cy="13.600" r="1.400"/><path d="m8.500 15.500 2.200 1.200M15.500 15.500l-2.200 1.200M12 17v3M10.500 22.500 12 20l1.500 2.500"/></g>
+<g id="i-star"><path d="M12 2.500 14.700 9l6.800.500-5.200 4.400 1.700 6.700L12 17l-6 3.600 1.700-6.700L2.500 9.500 9.300 9z"/></g>
+<g id="i-mosque"><path d="M3 21h18M5 21v-7h14v7M7 14c0-4 3-5 5-8 2 3 5 4 5 8M12 6V3M10 21v-3a2 2 0 0 1 4 0v3"/></g>
+<g id="i-sound"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15 9a4 4 0 0 1 0 6M17.500 6.500a7.600 7.600 0 0 1 0 11"/></g>
+<g id="i-mute"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9.500l5 5M20.500 9.500l-5 5"/></g>
+<g id="i-play"><path d="M7 4.500v15l12-7.500z"/></g>
+<g id="i-pause"><path d="M8 5v14M16 5v14"/></g>
+<g id="i-pin"><path d="M12 21.500s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9.500" r="2.500"/></g>
+<pattern id="p-tile" width="96" height="96" patternUnits="userSpaceOnUse"><g fill="none" stroke="#7fd6d2" stroke-width="1.500" opacity=".2"><path d="M48 14 58 38 82 48 58 58 48 82 38 58 14 48 38 38zM31 31h34v34H31zM0 14V0h14M82 0h14v14M96 82v14H82M14 96H0V82M48 0v14M48 82v14M0 48h14M82 48h14"/><circle cx="48" cy="48" r="8"/></g></pattern>
+<symbol id="lantern" viewBox="0 0 80 190"><path d="M40 0v52" stroke="#e8cf98" stroke-width="2"/><circle cx="40" cy="54" r="5" fill="none" stroke="#d8a945" stroke-width="3"/><path d="M22 78 40 58l18 20z" fill="#b8862f"/><path d="M40 58 58 78H40z" fill="#d8a945"/><rect x="18" y="77" width="44" height="7" rx="2" fill="#8d6320"/><path d="M20 84h40l8 24-10 42H22L12 108z" fill="#c22a4a"/><path d="M40 84h20l8 24-10 42H40z" fill="#e0506d"/><path d="M29 90h22l5 19-7 34H31l-7-34z" fill="#ffe39a"/><path d="M40 98c8 10 8 24 0 24s-8-14 0-24z" fill="#fff8df"/><path d="M12 108h56M29 84l-5 25 7 41M51 84l5 25-7 41" stroke="#8d6320" stroke-width="2.500" fill="none"/><path d="M22 150h36l5 9H17z" fill="#b8862f"/><path d="M34 159h12l-3 13h-6z" fill="#8d6320"/><path d="M40 172v14" stroke="#c22a4a" stroke-width="4"/></symbol>
+</defs></svg>
+
+<header>
+  <a class="name" href="#top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mosque"/></svg><b data-en="Sham Muezzin">مؤذن الشام</b></a>
+  <nav class="scroll" aria-label="الأقسام">
+    <a href="#today" data-en="Today">برنامج اليوم</a><a href="#ramadan" data-en="Ramadan">رمضان</a><a href="#nasheed" data-en="Nasheed">الأناشيد</a><a href="#quran" data-en="Quran">القرآن</a><a href="#hadith" data-en="Hadith">الحديث</a><a href="#dua" data-en="Duas">الأدعية</a><a href="#cities" data-en="Cities">المدن</a><a href="#options" data-en="Options">الخيارات</a>
+  </nav>
+  <button id="lang" lang="en">English</button>
+  <button id="sound" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg><span></span></button>
+</header>
+<div id="ticker" role="marquee"><button id="tickstop" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg></button><div class="track"><div class="run"></div></div></div>
+
+<main id="top">
+<section id="hero" data-sky="night">
+  <div id="stars" aria-hidden="true"></div><div id="orb" aria-hidden="true"></div>
+  <svg id="hills" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 150C160 120 260 66 420 58s240 52 400 40 260-88 420-78 160 60 200 70v170H0z" fill="var(--hill1)"/>
+    <path d="M0 206c140-20 240-56 400-52s260 40 420 34 300-54 420-44 160 26 200 32v84H0z" fill="var(--hill2)"/><g id="lights"></g></svg>
+  <div id="lanterns" aria-hidden="true"><svg><use href="#lantern"/></svg><svg><use href="#lantern"/></svg><svg><use href="#lantern"/></svg><svg><use href="#lantern"/></svg><svg><use href="#lantern"/></svg></div>
+  <svg id="mosque" viewBox="0 0 760 460" role="img" aria-label="الجامع الأموي بدمشق">
+    <defs><linearGradient id="g-dome" x1="0" x2="1"><stop offset="0" stop-color="var(--dome2)"/><stop offset="1" stop-color="var(--dome)"/></linearGradient>
+<linearGradient id="g-stone" x1="0" x2="1"><stop offset="0" stop-color="var(--stone2)"/><stop offset="1" stop-color="var(--stone)"/></linearGradient>
+<pattern id="p-ablaq" width="10" height="14" patternUnits="userSpaceOnUse"><rect width="10" height="5" fill="var(--basalt)" opacity=".38"/></pattern>
+<pattern id="p-arc" x="40" y="318" width="40" height="112" patternUnits="userSpaceOnUse">
+<path d="M9 22v-7a4 4 0 0 1 8 0v7zM23 22v-7a4 4 0 0 1 8 0v7z" fill="var(--glow)"/>
+<path d="M4 112V58a16 16 0 0 1 32 0v54z" fill="var(--basalt)" opacity=".55"/><path d="M8 112V60a12 12 0 0 1 24 0v52z" fill="var(--hall)"/>
+<path d="M4 58a16 16 0 0 1 32 0" fill="none" stroke="var(--stone)" stroke-width="2.500" stroke-dasharray="4 4"/></pattern></defs>
+    <!-- Minaret of the Bride -->
+    <g><rect x="212" y="150" width="40" height="170" fill="url(#g-stone)"/><rect x="212" y="150" width="40" height="170" fill="url(#p-ablaq)"/><path d="M204 150h56l-6 9h-44z" fill="var(--stone2)"/><rect x="216" y="122" width="32" height="28" fill="url(#g-stone)"/><path d="M221 150v-14a5 5 0 0 1 10 0v14zM234 150v-14a5 5 0 0 1 10 0v14z" fill="var(--glow)"/><path d="M210 122h44l-22-16z" fill="var(--dome2)"/><rect x="225" y="92" width="14" height="15" fill="var(--stone)"/><path d="M223 92c0-9 6-10 9-17 3 7 9 8 9 17z" fill="url(#g-dome)"/><path d="M232 75V60" stroke="var(--gold)" stroke-width="2.500"/></g>
+    <!-- Western minaret, Qaitbay -->
+    <g><rect x="96" y="196" width="46" height="130" fill="url(#g-stone)"/><rect x="96" y="196" width="46" height="130" fill="url(#p-ablaq)"/><path d="M88 196h62l-8 13H96z" fill="var(--stone2)"/><rect x="88" y="188" width="62" height="8" fill="var(--stone)"/><rect x="103" y="132" width="32" height="56" fill="url(#g-stone)"/><path d="M114 180v-22a5 5 0 0 1 10 0v22z" fill="var(--glow)"/><path d="M96 132h46l-7 11h-32z" fill="var(--stone2)"/><rect x="96" y="125" width="46" height="7" fill="var(--stone)"/><rect x="110" y="92" width="18" height="33" fill="url(#g-stone)"/><path d="M106 92h26l-5 6h-16z" fill="var(--stone2)"/><path d="M110 92c-6-13 5-17 9-28 4 11 15 15 9 28z" fill="url(#g-dome)"/><path d="M119 64V44" stroke="var(--gold)" stroke-width="2.500"/><path d="M123.500 40a5.500 5.500 0 1 1-6-7.500 4.500 4.500 0 0 0 6 7.500z" fill="var(--gold)"/></g>
+    <!-- Minaret of Jesus -->
+    <g><rect x="574" y="170" width="44" height="160" fill="url(#g-stone)"/><rect x="574" y="170" width="44" height="160" fill="url(#p-ablaq)"/><path d="M589 214v-20a7 7 0 0 1 14 0v20z" fill="var(--glow)"/><path d="M566 170h60l-6 10h-48z" fill="var(--stone2)"/><path d="M580 102h32v68h-32z" fill="url(#g-stone)"/><path d="M572 128h48l-6 9h-36z" fill="var(--stone2)"/><rect x="572" y="121" width="48" height="7" fill="var(--stone)"/><path d="M577 102h38L596 28z" fill="url(#g-dome)"/><path d="M596 30V12" stroke="var(--gold)" stroke-width="2.500"/><path d="M600.500 9a5.500 5.500 0 1 1-6-7.500 4.500 4.500 0 0 0 6 7.500z" fill="var(--gold)"/></g>
+    <!-- Dome of the Eagle -->
+    <g><path d="M316 160h108l8 74H308z" fill="url(#g-stone)"/><path d="M324 196v-18a6 6 0 0 1 12 0v18zM346 196v-18a6 6 0 0 1 12 0v18zM368 196v-18a6 6 0 0 1 12 0v18zM390 196v-18a6 6 0 0 1 12 0v18zM408 196v-16a4 4 0 0 1 8 0v16z" fill="var(--glow)"/><rect x="310" y="154" width="120" height="8" fill="var(--stone)"/><path d="M316 154c-8-46 34-58 54-84 20 26 62 38 54 84z" fill="url(#g-dome)"/><path d="M370 70c-6 30-10 56-10 84M370 70c12 26 28 52 32 84M370 70c-20 28-32 50-32 84" stroke="var(--dome2)" stroke-width="1.500" fill="none" opacity=".7"/><path d="M370 72V44" stroke="var(--gold)" stroke-width="3"/><circle cx="370" cy="58" r="4" fill="var(--gold)"/><path d="M376 40a8 8 0 1 1-9-11 6.500 6.500 0 0 0 9 11z" fill="var(--gold)"/></g>
+    <!-- Prayer hall and transept -->
+    <path d="M30 302h680l10 16H20z" fill="var(--dome2)"/><rect x="40" y="318" width="660" height="112" fill="url(#g-stone)"/><rect x="40" y="318" width="660" height="112" fill="url(#p-arc)"/>
+    <path d="M284 258 370 216l86 42v172H284z" fill="url(#g-stone)"/><path d="m276 262 94-46 94 46v-9l-94-47-94 47z" fill="var(--dome2)"/>
+    <path d="M296 264h148v64H296z" fill="var(--mosaic)"/><path d="M304 326c4-22 0-30-4-40 12 6 14 12 14 20 2-14 8-20 16-24-4 12-10 18-10 44zM436 326c-4-22 0-30 4-40-12 6-14 12-14 20-2-14-8-20-16-24 4 12 10 18 10 44z" fill="#2f7d5b"/><path d="M334 312v-26a8 8 0 0 1 16 0v26zM362 312v-30a8 8 0 0 1 16 0v30zM390 312v-26a8 8 0 0 1 16 0v26z" fill="var(--glow)"/>
+    <path d="M300 430v-60a22 22 0 0 1 44 0v60zM348 430v-64a22 22 0 0 1 44 0v64zM396 430v-60a22 22 0 0 1 44 0v60z" fill="var(--basalt)" opacity=".6"/><path d="M305 430v-58a17 17 0 0 1 34 0v58zM353 430v-62a17 17 0 0 1 34 0v62zM401 430v-58a17 17 0 0 1 34 0v58z" fill="var(--hall)"/>
+    <path d="M284 258v172h20V248z" fill="var(--basalt)" opacity=".18"/>
+    <path d="M-900 430h2600v40H-900z" fill="var(--floor)"/><path d="M284 430h172l40 30H244z" fill="var(--stone)" opacity=".35"/>
+    <!-- Ramadan cannon -->
+    <g id="cannon"><path d="M612 448h112l-8-10h-96z" fill="var(--basalt)" opacity=".5"/><g transform="rotate(-24 660 412)"><path d="M628 398h96l4-4v32l-4-4h-96a12 12 0 0 1 0-24z" fill="#3a3f4c"/><path d="M628 398h96l4-4v10H624z" fill="#6c7385"/><rect x="664" y="395" width="7" height="30" fill="#b8862f"/><rect x="700" y="395" width="7" height="30" fill="#b8862f"/><circle cx="614" cy="410" r="5" fill="#3a3f4c"/></g><path d="m610 444 40-26 34 8-8 12-30-6-26 14z" fill="#7a4a24"/><circle cx="662" cy="426" r="24" fill="none" stroke="#7a4a24" stroke-width="6"/><circle cx="662" cy="426" r="24" fill="none" stroke="#a9713e" stroke-width="2"/><path d="M662 402v48M638 426h48M645 409l34 34M679 409l-34 34" stroke="#7a4a24" stroke-width="4"/><circle cx="662" cy="426" r="6" fill="#b8862f"/>
+    <g id="smoke"><path class="flash" d="m730 378 52-42-22 34 48-8-46 22 34 18-44-4-10 26z" fill="#ffe39a"/><circle cx="752" cy="366" r="16"/><circle cx="774" cy="350" r="22"/><circle cx="796" cy="326" r="28"/></g></g>
+  </svg>
+  <div class="now">
+    <button id="city"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span></span><small data-en="Change city">غيّر المدينة</small></button>
+    <h1 id="next"></h1><div id="count" dir="ltr">--:--:--</div>
+    <p id="dates"></p>
+    <p class="acts"><button id="preview" aria-pressed="false"></button></p>
+  </div>
+</section>
+<div class="ablaq" aria-hidden="true"></div>
+<section id="times" aria-label="مواقيت الصلاة"></section>
+
+<section id="today" class="band">
+  <div class="head"><h2>برنامج اليوم يعمل وحده</h2><p data-en="Leave this page open with the sound on. Each item starts at its time for the chosen city.">اترك الصفحة مفتوحة والصوت شغّالًا، وكل فقرة تبدأ في وقتها حسب المدينة المختارة.</p></div>
+  <ol id="prog"></ol>
+</section>
+
+<section id="ramadan" class="band tile"><svg class="bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#p-tile)"/></svg>
+  <div class="ram"><div><h2 id="ramhead"></h2><p id="ramnum"></p><p id="ramsub"></p></div><blockquote id="ramayah" class="q"></blockquote></div>
+  <div id="ramicons"></div>
+  <h3 id="imshead"></h3><div class="scroll"><table id="ims"></table></div>
+  <p class="fine" data-en="The start of Ramadan depends on the moon sighting. If your country announces a different day, shift the Hijri date in Options. Imsak is a precaution; the fast begins at Fajr.">بداية رمضان تتبع رؤية الهلال، فإن أعلن بلدك يومًا آخر فعدّل التاريخ الهجري من الخيارات. الإمساك احتياط، والصوم يبدأ من أذان الفجر.</p>
+</section>
+
+<section id="nasheed" class="band">
+  <div class="head"><h2 data-en="The sounds of Damascus">أصوات دمشق في رمضان</h2><p id="nashnote"></p></div>
+  <div id="slots"></div><p id="recmsg" role="status"></p>
+  <h3 data-en="Listen to the originals">استمع إلى التسجيلات الأصلية</h3><div id="lib"></div>
+</section>
+
+<section id="quran" class="band turq">
+  <div class="head"><h2 data-en="The Noble Quran">القرآن الكريم</h2><p id="qnote"></p></div>
+  <div class="reader"><div class="side"><label for="qfind" data-en="Search a surah or words">ابحث عن سورة أو كلمة</label><input id="qfind" type="search" autocomplete="off"><div id="qlist"></div></div>
+  <article id="page"><div class="bar"><button id="qprev" data-en="Previous">السابقة</button><h3 id="qname"></h3><button id="qnext" data-en="Next">التالية</button></div><div id="qtext"></div>
+  <div class="bar foot"><button id="qtr" aria-pressed="false" data-en="English meaning">المعنى بالإنجليزية</button><button id="qminus" aria-label="تصغير الخط">أ−</button><button id="qplus" aria-label="تكبير الخط">أ+</button><a id="qhear" target="_blank" rel="noopener" data-en="Hear it recited">استمع للتلاوة</a><audio id="qaudio" controls preload="none" hidden></audio></div></article></div>
+</section>
+
+<section id="hadith" class="band">
+  <div id="hday"></div>
+  <div class="head"><h2 data-en="Hadith with its source">أحاديث مع مصدرها</h2><div id="hchips" class="chips"></div></div><div id="hlist" class="cards"></div>
+</section>
+<section id="dua" class="band tint"><div class="head"><h2 data-en="Duas">أدعية</h2><p data-en="From the Quran and the authentic Sunnah.">من القرآن وصحيح السنة.</p></div><div id="dlist" class="cards"></div></section>
+
+<section id="cities" class="band">
+  <div class="head"><h2 data-en="Prayer times around the world">المواقيت حول العالم</h2><p id="citynote"></p></div>
+  <div class="chips" id="gchips"></div><div class="scroll"><table id="board"></table></div><button id="more" class="main"></button>
+</section>
+
+<section id="options" class="band tint">
+  <div class="head"><h2 data-en="Match your local mosque">اضبطه على مسجدك</h2><p data-en="Mosques differ by a few minutes. Choose the method, then nudge each prayer until it matches the timetable on your mosque’s wall.">تختلف المساجد بضع دقائق. اختر طريقة الحساب ثم عدّل كل صلاة حتى تطابق جدول مسجدك.</p></div>
+  <form id="opts" onsubmit="return false"></form>
+</section>
+</main>
+<footer><div class="ablaq" aria-hidden="true"></div><div id="foot"></div></footer>
+
+<aside id="air" role="status" hidden><div class="yt"></div><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mosque"/></svg><div class="txt"><b></b><p class="q"></p><small></small></div><div class="btns"><button id="airsound"></button><button id="airstop" data-en="Stop">إيقاف</button></div></aside>
+<dialog id="pick"><div class="bar"><h3 data-en="Choose a city">اختر المدينة</h3><button id="pickx" data-en="Close">إغلاق</button></div><label for="find" data-en="City name in Arabic or English">اسم المدينة بالعربية أو الإنجليزية</label><input id="find" type="search" autocomplete="off"><div id="found"></div></dialog>
+
+<script src="lib/adhan.umd.min.js"></script>
+<script src="cities.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
