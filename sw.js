@@ -1,7 +1,7 @@
 /* Keeps the app working without internet. Change V whenever the page files change.
    Files in audio/ and data/ stay cached, so give a changed recording a new name. */
-const V = 'sham-4', KEEP = 'sham-media';
-const SHELL = ['./', 'fonts.css', 'style.css?v=4', 'cities.js?v=4', 'content.js?v=4', 'voices.js?v=4', 'app.js?v=4', 'lib/adhan.umd.min.js', 'manifest.webmanifest', 'icons/icon-192.png'];
+const V = 'sham-5', KEEP = 'sham-media';
+const SHELL = ['./', 'fonts.css', 'style.css?v=5', 'cities.js?v=5', 'content.js?v=5', 'voices.js?v=5', 'app.js?v=5', 'lib/adhan.umd.min.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== V && k !== KEEP) await caches.delete(k); await self.clients.claim(); })()));
 
