@@ -72,7 +72,8 @@ public class MainActivity extends Activity {
         if (now == this) { now = null; ready = false; if (AdhanService.on == 0) stopService(new Intent(this, AdhanService.class)); }
         if (web != null) { root.removeView(web); web.destroy(); } super.onDestroy();
     }
-    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { super.onRequestPermissionsResult(code, p, r); report(); }
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { super.onRequestPermissionsResult(code, p, r); report();
+        if (r.length == 0 && again++ < 3) { asked = false; web.postDelayed(this::ask, 1500); } } // Android closed the question before it was answered: ask again
     @Override protected void onActivityResult(int code, int res, Intent d) { if (code == 7 && picking != null) { picking.onReceiveValue(many(res, d)); picking = null; } else super.onActivityResult(code, res, d); }
     private static Uri[] many(int res, Intent d) { if (res == RESULT_OK && d != null && d.getClipData() != null) { Uri[] u = new Uri[d.getClipData().getItemCount()]; for (int i = 0; i < u.length; i++) u[i] = d.getClipData().getItemAt(i).getUri(); return u; } return WebChromeClient.FileChooserParams.parseResult(res, d); }
 
@@ -97,6 +98,7 @@ public class MainActivity extends Activity {
     }
     private void service(String action, String title) { try { Intent i = new Intent(this, AdhanService.class).setAction(action).putExtra("title", title); if (AdhanService.PAGE.equals(action)) startForegroundService(i); else startService(i); } catch (RuntimeException e) { Log.w(Plan.TAG, "page sound", e); } }
     private boolean asked = false;
+    private int again = 0;
     private void ask() {
         if (getSystemService(NotificationManager.class).areNotificationsEnabled()) { report(); return; }
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && (!asked || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))) { asked = true; requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 5); }
