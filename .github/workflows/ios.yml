@@ -39,19 +39,3 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "iphone-screens-${{ matrix.mac }}", path: ios/shots, retention-days: 7}
-  # a private draft release holds the results, so they can be fetched, checked and signed
-  collect:
-    if: always()
-    needs: [ios]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
-    steps:
-      - uses: actions/download-artifact@v4
-        with: {path: all}
-      - run: |
-          cd all; mkdir ../up; cp iphone-macos-26/*.ipa ../up/ || true
-          for d in *screens*; do (cd "$d" && zip -qr "../../up/$d.zip" .); done
-          gh release delete build-ios --yes --cleanup-tag 2>/dev/null || true
-          gh release create build-ios --draft --title "iPhone app, automatic build ${GITHUB_SHA::7}" --notes "Unsigned, not for installing." ../up/*

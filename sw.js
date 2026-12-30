@@ -9,7 +9,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => { for (const k o
 self.addEventListener('message', e => { if (!Array.isArray(e.data?.keep)) return; e.waitUntil((async () => { const c = await caches.open(KEEP);
   for (const u of e.data.keep) { const url = new URL(u, self.registration.scope); if (url.origin !== location.origin || await c.match(url.href)) continue; try { await c.add(url.href); } catch {} } })()); });
 
-self.addEventListener('fetch', e => { const r = e.request, u = new URL(r.url); if (r.method !== 'GET') return;
+self.addEventListener('fetch', e => { const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.pathname.includes('/download/')) return; // the Android app file goes straight to the phone
   if (u.origin === location.origin) e.respondWith(u.pathname.includes('/audio/') ? sound(r, u) : /\/(data|fonts)\//.test(u.pathname) ? stored(r) : fresh(r));
 });
 
