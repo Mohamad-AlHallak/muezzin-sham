@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0c1f57"><meta name="apple-mobile-web-app-title" content="مؤذن الشام">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -85,7 +85,7 @@
     <button id="city"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span></span><small data-en="Change city">غيّر المدينة</small></button>
     <h1 id="next"></h1><div id="count" dir="ltr">--:--:--</div>
     <p id="dates"></p>
-    <p class="acts"><button id="preview" aria-pressed="false"></button><button id="allow" hidden></button><button id="install" hidden></button></p>
+    <p class="acts"><button id="preview" aria-pressed="false"></button><button id="allow" hidden></button><button id="getapk" data-en="Android app" hidden>تطبيق أندرويد</button><button id="install" hidden></button></p>
   </div>
 </section>
 <div class="ablaq" aria-hidden="true"></div>
@@ -149,12 +149,18 @@
 
 <aside id="air" role="status" hidden><div class="yt"></div><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mosque"/></svg><div class="txt"><b></b><p class="q"></p><small></small><span class="nowp"></span></div><div class="btns"><button id="airsound"></button><button id="airstop" data-en="Stop">إيقاف</button></div></aside>
 <dialog id="how"><div class="bar"><h3 data-en="Install as an app">ثبّته كتطبيق</h3><button id="howx" data-en="Close">إغلاق</button></div><p data-en="It gets its own icon, opens full screen and works without internet. For the adhan to play, leave the app open.">تصبح له أيقونة خاصة، ويفتح بملء الشاشة، ويعمل من دون إنترنت. وليعمل الأذان اترك التطبيق مفتوحًا.</p><div id="howto"></div></dialog>
+<dialog id="apk"><div class="bar"><h3 data-en="Android app">تطبيق أندرويد</h3><button id="apkx" data-en="Close">إغلاق</button></div><p data-en="The phone calls the adhan at every prayer, even when it is locked and has no internet.">يؤذّن الهاتف في وقت كل صلاة، حتى وهو مقفل ومن دون إنترنت.</p>
+<p><a class="dl" href="https://github.com/Mohamad-AlHallak/muezzin-sham/releases/latest/download/muezzin-sham.apk" data-en="Download the app">نزّل التطبيق</a> <small data-en="12.8 MB, Android 8 or newer">12.8 ميغابايت، أندرويد 8 أو أحدث</small></p>
+<p id="apkpc" data-en="Open this website on your Android phone and download it there.">افتح هذا الموقع على هاتف أندرويد ونزّل التطبيق منه.</p>
+<ol><li data-en="When the download ends, open the file.">بعد انتهاء التنزيل افتح الملف.</li><li data-en="The phone asks whether to allow installs from your browser. Allow it, go back, then press Install.">يسألك الهاتف عن السماح بالتثبيت من المتصفح. اسمح به، ثم ارجع واضغط «تثبيت».</li><li data-en="Open the app, choose your city and allow notifications.">افتح التطبيق، واختر مدينتك، واسمح بالإشعارات.</li></ol>
+<p data-en="Android asks this for every app from outside Google Play. To update later, download it here again and install it over the old one.">يسأل أندرويد هذا السؤال عن كل تطبيق من خارج متجر Google Play. وللتحديث لاحقًا نزّله من هنا مرة أخرى وثبّته فوق القديم.</p>
+<p><button id="pwa" data-en="Or add the website to the Home screen">أو أضف الموقع إلى الشاشة الرئيسية</button></p></dialog>
 <dialog id="pick"><div class="bar"><h3 data-en="Choose a city">اختر المدينة</h3><button id="pickx" data-en="Close">إغلاق</button></div><label for="find" data-en="City name in Arabic or English">اسم المدينة بالعربية أو الإنجليزية</label><input id="find" type="search" autocomplete="off"><div id="found"></div></dialog>
 
 <script src="lib/adhan.umd.min.js"></script>
-<script src="cities.js?v=5"></script>
-<script src="content.js?v=5"></script>
-<script src="voices.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="cities.js?v=6"></script>
+<script src="content.js?v=6"></script>
+<script src="voices.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

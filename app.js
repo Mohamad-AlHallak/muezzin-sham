@@ -193,7 +193,7 @@ function showAir(e, title, w) {
   $('#air').hidden = false; $('#air .big use').setAttribute('href', '#i-' + (ICON[e.type] || 'mosque')); $('#air b').textContent = title;
   $('#air .q').hidden = !w; $('#air small').textContent = ''; if (w) $('#air .q').textContent = T(w.ar, w.en); $('#air .q').style.font = S.lang === 'en' ? '17px/1.6 "IBM Plex Sans Arabic",sans-serif' : ''; if (w) $('#air small').textContent = T(w.ra, w.re); airBtn();
 }
-const waiting = () => S.sound && !unlocked, TAP = () => T('اضغط لتشغيل الصوت', 'Tap to start sound');
+const waiting = () => S.sound && !unlocked, TAP = () => T('اضغط لتشغيل الصوت', 'Tap for sound');
 function airBtn() { $('#airsound').textContent = waiting() && !unlocking ? TAP() : S.sound ? T('اكتم الصوت', 'Mute') : T('الصوت مكتوم، شغّله', 'Muted, turn on'); }
 $('#airstop').onclick = () => { hush(); $('#air').hidden = true; nowOn = null; };
 /* live channel: gives way to the adhan, then comes back */
@@ -382,7 +382,7 @@ $('#opts').onchange = e => { const [a, k] = e.target.id.split('-'), v = e.target
   save(); level(); if (k === 'vol' || k === 'tone') { if (S.sound) unlock().then(() => tone()); if (k === 'vol') return; } last = Date.now(); loadDay(); const id = e.target.id; paint(); $('#' + id)?.focus({preventScroll: true}); };
 
 /* ---------- paint everything ---------- */
-function statics() { document.documentElement.lang = S.lang; document.documentElement.dir = T('rtl', 'ltr'); for (const el of $$('[data-en]')) { el.dataset.ar ??= el.textContent; el.textContent = T(el.dataset.ar, el.dataset.en); } $('#lang').textContent = T('English', 'العربية'); $('#lang').lang = T('en', 'ar'); $('#tickstop').setAttribute('aria-label', T('أوقف الشريط', 'Pause the ticker'));
+function statics() { document.documentElement.lang = S.lang; document.documentElement.dir = T('rtl', 'ltr'); for (const el of $$('[data-en]')) { el.dataset.ar ??= el.textContent; el.textContent = T(el.dataset.ar, el.dataset.en); } $('#lang').textContent = T('English', 'العربية'); $('#lang').dataset.s = T('EN', 'ع'); $('#lang').lang = T('en', 'ar'); $('#tickstop').setAttribute('aria-label', T('أوقف الشريط', 'Pause the ticker'));
   $('#more').textContent = T('ابحث في 13 ألف مدينة وبلدة', 'Search 13,000 cities and towns'); $('#qnote').textContent = T('المصحف كاملًا، 114 سورة، بالرسم العثماني.', 'All 114 surahs in Uthmani script, with the English meaning.'); $('#qtr').setAttribute('aria-pressed', S.tr);
   $('#foot').innerHTML = T('<p>المواقيت محسوبة فلكيًا على جهازك بمكتبة adhan. قد تختلف عن مسجدك بدقائق، فالمعتمد هو جدول مسجدك.</p><p>النص القرآني من موسوعة القرآن الكريم، والأحاديث من كتبها مع رقم كل حديث، والمدن من GeoNames.</p><p>تسجيلات رابطة المنشدين وتوفيق المنجد وسائر المؤذنين والقراء حقوقها لأصحابها. التلاوات من Islamic Network.</p><p>أذان أحمد خلف من <a href="https://github.com/nandxorandor/Athan" target="_blank" rel="noopener">مشروعه</a>، رخصة <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>', '<p>Times are calculated on your device with the adhan library. They can differ from your mosque by a few minutes; your mosque’s timetable comes first.</p><p>Quran text from the Noble Quran Encyclopedia, hadith cut from the source books with their numbers, cities from GeoNames.</p><p>Recordings of the Damascus munshids, muezzins and reciters belong to their owners. Recitations stream from Islamic Network.</p><p>Ahmed Khalaf’s adhan is from <a href="https://github.com/nandxorandor/Athan" target="_blank" rel="noopener">his project</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>') + `<p>${T('للمقارنة', 'Compare with')}: <a href="https://www.mawaqit.net/ar" target="_blank" rel="noopener">Mawaqit</a> · <a href="https://timesprayer.com" target="_blank" rel="noopener">Timesprayer</a> · <a href="https://athaan.org" target="_blank" rel="noopener">Athaan</a></p>`; }
 function paint() {
@@ -434,13 +434,15 @@ if (S.sound) unlock(); // succeeds where the browser already trusts the site
 
 /* ---------- as an app: icon on the home screen, works offline ---------- */
 const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; let ask = null;
-function paintApp() { $('#install').hidden = !WEB || !!APP || inApp(); paintPhone(); $('#install').textContent = T('ثبّته كتطبيق', 'Install as an app');
-  const ua = navigator.userAgent, me = /iPhone|iPad|iPod/.test(ua) || /Mac/.test(ua) && navigator.maxTouchPoints > 1 ? 0 : /Android/.test(ua) ? 1 : 2;
+const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+function paintApp() { const droid = /Android/.test(navigator.userAgent), web = WEB && !APP; $('#install').hidden = !web || inApp() || droid; $('#getapk').hidden = !web || isApple(); $('#pwa').hidden = !droid || inApp(); $('#apkpc').hidden = droid; paintPhone(); $('#install').textContent = T('ثبّته كتطبيق', 'Install as an app');
+  const me = isApple() ? 0 : droid ? 1 : 2;
   const how = [[T('آيفون وآيباد', 'iPhone and iPad'), T('افتح الموقع في Safari.|اضغط زر المشاركة (مربع وسهم إلى الأعلى). قد تجده داخل زر النقاط الثلاث.|اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».', 'Open the site in Safari.|Press Share (a square with an arrow). It may be inside the three-dots button.|Choose “Add to Home Screen”, then “Add”.')],
     [T('أندرويد', 'Android'), T('افتح الموقع في Chrome.|اضغط قائمة النقاط الثلاث.|اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'Open the site in Chrome.|Open the three-dots menu.|Choose “Install app” or “Add to Home screen”.')],
     [T('الكمبيوتر', 'Computer'), T('افتح الموقع في Chrome أو Edge.|اضغط رمز التثبيت في طرف شريط العنوان.', 'Open the site in Chrome or Edge.|Press the install icon at the end of the address bar.')]];
   $('#howto').innerHTML = [how[me], ...how.filter((_, i) => i !== me)].map(([t, l]) => `<h4>${t}</h4><ol>${l.split('|').map(x => `<li>${x}</li>`).join('')}</ol>`).join(''); }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; }); addEventListener('appinstalled', () => { ask = null; $('#install').hidden = true; });
+$('#getapk').onclick = () => $('#apk').showModal(); $('#apkx').onclick = () => $('#apk').close(); $('#pwa').onclick = () => { $('#apk').close(); $('#install').onclick(); };
 $('#install').onclick = async () => { if (ask) { const a = ask; ask = null; a.prompt(); return; } $('#how').showModal(); }; $('#howx').onclick = () => $('#how').close();
 paintApp();
 /* save what the day needs, so the adhan plays without internet; the Quran too once installed */

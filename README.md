@@ -33,6 +33,8 @@ The site installs from the browser (**ثبّته كتطبيق**) with its own ic
 
 ## Phone apps
 
+**[Download for Android](https://github.com/Mohamad-AlHallak/muezzin-sham/releases/latest/download/muezzin-sham.apk)** (12.8 MB, Android 8 or newer). The button on the site points to the newest release, so each new version goes there as `muezzin-sham.apk`.
+
 `android/` and `ios/` are small apps that carry a copy of this site and work offline. The page works out the programme for the next 400 days (`buildPlan` in `app.js`) and gives it to the phone, which rings at each time while locked.
 
 | | Android 8 or newer | iPhone, iOS 15 or newer |
