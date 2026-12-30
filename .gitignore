@@ -4,3 +4,4 @@ ios/build/
 *.keystore
 *.jks
 dist/
+!download/muezzin-sham.apk
